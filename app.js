@@ -1,17 +1,25 @@
 const typeColors = {
-  normal: "#7f7a88", fire: "#cf5d38", water: "#3f7ec2", electric: "#b8911e", grass: "#4f8d41",
-  ice: "#4fa2ab", fighting: "#a8443e", poison: "#834ba3", ground: "#a37444", flying: "#6483ba",
-  psychic: "#b84e82", bug: "#748b2d", rock: "#8e7850", ghost: "#5c4d8f", dragon: "#5441b8",
-  dark: "#4f4659", steel: "#647687", fairy: "#b96696"
+  normal: "#9199a1", fire: "#e35d3b", water: "#3f8ae0", electric: "#d4a72c", grass: "#4fa845",
+  ice: "#57b7c2", fighting: "#c23b4a", poison: "#9549b3", ground: "#bd743c", flying: "#7494d4",
+  psychic: "#d9577c", bug: "#82a329", rock: "#a69464", ghost: "#62539e", dragon: "#5458cc",
+  dark: "#564f5e", steel: "#558194", fairy: "#d46eb8"
 };
 const statLabels = { hp: "HP", attack: "Attack", defence: "Defense", special_attack: "Sp. Atk", special_defence: "Sp. Def", speed: "Speed" };
 const state = { data: null, query: "", type: "all", kind: "all" };
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
-const typeBadge = (type) => `<span class="type-badge" style="--type-color:${typeColors[type] ?? "#666"}">${escapeHtml(type)}</span>`;
-const formatDex = (dex) => dex ? `#${String(dex).padStart(4, "0")}` : "Form";
-const primaryColor = (creature) => typeColors[creature.types[0]] ?? "#6aa6e8";
+const typeBadge = (type) => `<span class="type-badge" style="--type-color:${typeColors[type] ?? "#687285"}">${escapeHtml(type)}</span>`;
+const formatDex = (dex) => dex ? `No. ${String(dex).padStart(4, "0")}` : "Form";
+const primaryColor = (creature) => typeColors[creature.types[0]] ?? "#3169c4";
 const statTier = (value) => value < 60 ? "low" : value < 90 ? "mid" : value < 115 ? "good" : "high";
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+  const btn = document.querySelector("#theme-toggle");
+  if (btn) btn.textContent = isDark ? "Light Mode" : "Dark Mode";
+  try { localStorage.setItem("fmm-wiki-theme", isDark ? "dark" : "light"); } catch {}
+}
 
 function renderCreatures() {
   const grid = document.querySelector("#creature-grid");
@@ -67,7 +75,10 @@ function renderFilters() {
 
   const types = [...new Set(state.data.creatures.flatMap((creature) => creature.types))].sort();
   const container = document.querySelector("#type-filters");
-  container.innerHTML = ["all", ...types].map((type) => `<button class="filter-chip ${type === "all" ? "active" : ""}" type="button" data-type="${type}">${type}</button>`).join("");
+  container.innerHTML = ["all", ...types].map((type) => type === "all"
+    ? `<button class="filter-chip active" type="button" data-type="all">All Types</button>`
+    : `<button class="filter-chip type-chip" type="button" data-type="${type}" style="--type-color:${typeColors[type] ?? "#687285"}">${type}</button>`
+  ).join("");
   container.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
     state.type = button.dataset.type;
     container.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
@@ -86,44 +97,24 @@ function openCreature(id) {
     <tr>
       <th>${statLabels[key] ?? escapeHtml(key)}</th>
       <td class="stat-val">${value}</td>
-      <td><span class="stat-track"><i class="stat-fill ${statTier(value)}" style="width:${Math.min(100, (value / 160) * 100)}%"></i></span></td>
+      <td class="stat-bar-cell"><span class="stat-track"><i class="stat-fill ${statTier(value)}" style="width:${Math.min(100, (value / 160) * 100)}%"></i></span></td>
     </tr>`).join("");
 
   const levelMoves = creature.moves.filter((move) => /^\d+$/.test(move.method));
   const otherMoves = creature.moves.filter((move) => !/^\d+$/.test(move.method));
   const evolution = creature.evolution
-    ? `From <b>${escapeHtml(creature.evolution.from)}</b> via ${escapeHtml(creature.evolution.method)}${creature.evolution.requirements.length ? ` (${creature.evolution.requirements.map(escapeHtml).join(", ")})` : ""}`
+    ? `<div class="evo-strip"><b>${escapeHtml(creature.evolution.from)}</b><span>&rarr;</span><span class="evo-method">${escapeHtml(creature.evolution.method)}${creature.evolution.requirements.length ? `: ${creature.evolution.requirements.map(escapeHtml).join(", ")}` : ""}</span><span>&rarr;</span><b>${escapeHtml(creature.name)}</b></div>`
     : null;
 
   document.querySelector("#dialog-title").textContent = `${creature.name} (${formatDex(creature.dex)})`;
   document.querySelector("#dialog-content").innerHTML = `
     <div class="wiki-entry" style="--type-color:${primaryColor(creature)}">
-      <aside class="infobox">
-        <div class="infobox-head">
-          <h2>${escapeHtml(creature.name)}</h2>
-          <span class="dex-num">${formatDex(creature.dex)}</span>
-        </div>
-        <div class="infobox-stage">
-          <img id="modal-model-img" src="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} animated idle">
-        </div>
-        <div class="mode-toggle">
-          <button class="mode-btn active" type="button" data-mode="idle">Idle Animation</button>
-          <button class="mode-btn" type="button" data-mode="pose">Static Pose</button>
-        </div>
-        <table class="info-table">
-          <tr><th>Type</th><td><div class="type-row">${creature.types.map(typeBadge).join("")}</div></td></tr>
-          <tr><th>Category</th><td>${escapeHtml(creature.kind)}</td></tr>
-          <tr><th>Abilities</th><td>${creature.abilities.map((ability) => `<span class="ability-pill">${escapeHtml(ability.name)}${ability.hidden ? "<small>(Hidden)</small>" : ""}</span>`).join("") || "Inherits base species"}</td></tr>
-          ${creature.height || creature.weight ? `<tr><th>Size</th><td>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "-"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "-"}</td></tr>` : ""}
-          ${creature.catchRate ? `<tr><th>Catch Rate</th><td>${creature.catchRate}</td></tr>` : ""}
-          ${evolution ? `<tr><th>Evolution</th><td>${evolution}</td></tr>` : ""}
-        </table>
-      </aside>
       <div class="entry-main">
         <section class="wiki-box">
           <h3>Pokedex Entry</h3>
-          ${creature.lore.length ? creature.lore.map((line) => `<p>${escapeHtml(line)}</p>`).join("") : "<p>No dex entry written yet.</p>"}
+          ${creature.lore.length ? creature.lore.map((line) => `<p class="dex-quote">${escapeHtml(line)}</p>`).join("") : "<p class=\"dex-quote\">No dex entry written yet.</p>"}
         </section>
+        ${evolution ? `<section class="wiki-box"><h3>Evolution</h3>${evolution}</section>` : ""}
         <section class="wiki-box">
           <h3>Base Stats</h3>
           ${hasStats ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${creature.total}</td><td></td></tr></table>` : "<p>Inherits base species stats.</p>"}
@@ -142,19 +133,39 @@ function openCreature(id) {
             <div class="learnset-wrap">
               <div>
                 <table class="move-table">
-                  <thead><tr><th>Lv.</th><th>Move</th></tr></thead>
+                  <thead><tr><th>Lv.</th><th>By Leveling Up</th></tr></thead>
                   <tbody>${levelMoves.map((move) => `<tr><td class="move-col">${escapeHtml(move.method)}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
                 </table>
               </div>
               <div>
                 <table class="move-table">
-                  <thead><tr><th>Method</th><th>Move</th></tr></thead>
+                  <thead><tr><th>Method</th><th>Other Moves</th></tr></thead>
                   <tbody>${otherMoves.map((move) => `<tr><td class="move-col">${escapeHtml(move.method.toUpperCase())}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
                 </table>
               </div>
             </div>
           </section>` : ""}
       </div>
+      <aside class="infobox">
+        <div class="infobox-head">
+          <h2>${escapeHtml(creature.name)}</h2>
+          <span class="dex-num">${formatDex(creature.dex)}</span>
+        </div>
+        <div class="infobox-stage">
+          <img id="modal-model-img" src="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} animated idle">
+        </div>
+        <div class="mode-toggle">
+          <button class="mode-btn active" type="button" data-mode="idle">Idle Animation</button>
+          <button class="mode-btn" type="button" data-mode="pose">Static Pose</button>
+        </div>
+        <div class="info-rows">
+          <div class="info-row"><span class="info-row-label">Type</span><div class="type-row">${creature.types.map(typeBadge).join("")}</div></div>
+          <div class="info-row"><span class="info-row-label">Category</span>${escapeHtml(creature.kind)}</div>
+          <div class="info-row"><span class="info-row-label">Abilities</span>${creature.abilities.map((ability) => `<span class="ability-pill">${escapeHtml(ability.name)}${ability.hidden ? "<small>(Hidden)</small>" : ""}</span>`).join("") || "Inherits base species"}</div>
+          ${creature.height || creature.weight ? `<div class="info-row"><span class="info-row-label">Height / Weight</span>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "-"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "-"}</div>` : ""}
+          ${creature.catchRate ? `<div class="info-row"><span class="info-row-label">Catch Rate</span>${creature.catchRate}</div>` : ""}
+        </div>
+      </aside>
     </div>`;
 
   const modalImg = document.querySelector("#modal-model-img");
@@ -178,29 +189,37 @@ function renderEvents() {
         <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.name)}">
         <h3>${escapeHtml(event.name)}</h3>
       </div>
-      <p class="event-summary">${escapeHtml(event.summary)}</p>
-      <p class="event-detail">${escapeHtml(event.detail || "")}</p>
+      <div class="event-body">
+        <p class="event-summary">${escapeHtml(event.summary)}</p>
+        <p class="event-detail">${escapeHtml(event.detail || "")}</p>
+      </div>
     </article>`).join("");
 }
 
 function renderArtifacts() {
   document.querySelector("#artifact-grid").innerHTML = state.data.items.map((item) => `
-    <article class="item-card">
-      <div class="item-icon">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}</div>
-      <div>
-        <h3>${escapeHtml(item.name)}</h3>
-        <p>${escapeHtml(item.description || "")}</p>
-        ${item.lore ? `<p class="item-lore">${escapeHtml(item.lore)}</p>` : ""}
-      </div>
-    </article>`).join("");
+    <tr>
+      <td class="bag-sprite-cell"><div class="bag-slot">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}</div></td>
+      <td class="bag-name">${escapeHtml(item.name)}</td>
+      <td>
+        <div>${escapeHtml(item.description || "")}</div>
+        ${item.lore ? `<div class="bag-lore">${escapeHtml(item.lore)}</div>` : ""}
+      </td>
+    </tr>`).join("");
 }
 
 async function init() {
+  let savedTheme = "light";
+  try { savedTheme = localStorage.getItem("fmm-wiki-theme") || "light"; } catch {}
+  applyTheme(savedTheme);
+
   const response = await fetch("data/fmm.json");
   if (!response.ok) throw new Error("Failed to load wiki data.");
   state.data = await response.json();
   document.querySelector("#brand-icon").src = state.data.logo;
   document.querySelector("#footer-icon").src = state.data.logo;
+  const mythBall = state.data.items.find((item) => item.id === "myth_ball");
+  if (mythBall?.image) document.querySelector("#intro-ball").src = mythBall.image;
   document.querySelector("#creature-count").textContent = state.data.creatures.length;
   document.querySelector("#event-count").textContent = state.data.events.length;
   document.querySelector("#item-count").textContent = state.data.items.length;
@@ -212,6 +231,10 @@ async function init() {
   if (hashId) openCreature(hashId);
 }
 
+document.querySelector("#theme-toggle").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyTheme(cur === "dark" ? "light" : "dark");
+});
 document.querySelector("#search-input").addEventListener("input", (event) => {
   state.query = event.target.value;
   renderCreatures();
