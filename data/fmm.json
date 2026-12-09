@@ -20,14 +20,17 @@
       "abilities": [
         {
           "id": "swarm",
+          "hidden": false,
           "name": "Swarm"
         },
         {
           "id": "facecollector",
+          "hidden": false,
           "name": "Face Collector"
         },
         {
-          "id": "h:strongjaw",
+          "id": "strongjaw",
+          "hidden": true,
           "name": "Strongjaw"
         }
       ],
@@ -828,14 +831,15 @@
         }
       ],
       "evolution": {
-        "from": "Ariados",
+        "from": "Spinarak",
         "method": "Level Up",
         "requirements": [
           "Hold Bloodstone",
           "Night"
         ]
       },
-      "texture": "assets/creatures/bloodsplitter.png"
+      "pose": "assets/creatures/bloodsplitter.png",
+      "idle": "assets/creatures/bloodsplitter_idle.gif"
     },
     {
       "id": "chrysopierce",
@@ -855,10 +859,12 @@
       "abilities": [
         {
           "id": "flashfire",
+          "hidden": false,
           "name": "Flashfire"
         },
         {
-          "id": "h:duelistsdance",
+          "id": "duelistsdance",
+          "hidden": true,
           "name": "Duelist's Dance"
         }
       ],
@@ -1300,7 +1306,315 @@
           "Dawn Stone"
         ]
       },
-      "texture": "assets/creatures/chrysopierce.png"
+      "pose": "assets/creatures/chrysopierce.png",
+      "idle": "assets/creatures/chrysopierce_idle.gif"
+    },
+    {
+      "id": "cubboo",
+      "kind": "Fakemon",
+      "name": "Cubboo",
+      "dex": 9090,
+      "types": [
+        "ghost",
+        "dark"
+      ],
+      "labels": [
+        "myths"
+      ],
+      "lore": [
+        "A discarded plush awakened when a lonely shadow crawled inside it. The shadow guards Cubboo even when the little bear appears asleep.",
+        "Its harmless mime routines distract prey while the living darkness beneath it prepares a vicious ambush."
+      ],
+      "abilities": [
+        {
+          "id": "frisk",
+          "hidden": false,
+          "name": "Frisk"
+        },
+        {
+          "id": "cursedbody",
+          "hidden": false,
+          "name": "Cursedbody"
+        },
+        {
+          "id": "prankster",
+          "hidden": true,
+          "name": "Prankster"
+        }
+      ],
+      "stats": {
+        "hp": 65,
+        "attack": 95,
+        "defence": 70,
+        "special_attack": 85,
+        "special_defence": 75,
+        "speed": 90
+      },
+      "total": 480,
+      "height": 11,
+      "weight": 185,
+      "catchRate": 75,
+      "moves": [
+        {
+          "method": "1",
+          "id": "astonish",
+          "name": "Astonish"
+        },
+        {
+          "method": "1",
+          "id": "scratch",
+          "name": "Scratch"
+        },
+        {
+          "method": "1",
+          "id": "leer",
+          "name": "Leer"
+        },
+        {
+          "method": "1",
+          "id": "shadowsneak",
+          "name": "Shadowsneak"
+        },
+        {
+          "method": "6",
+          "id": "faketears",
+          "name": "Faketears"
+        },
+        {
+          "method": "10",
+          "id": "feintattack",
+          "name": "Feintattack"
+        },
+        {
+          "method": "14",
+          "id": "shadowclaw",
+          "name": "Shadowclaw"
+        },
+        {
+          "method": "18",
+          "id": "scaryface",
+          "name": "Scaryface"
+        },
+        {
+          "method": "23",
+          "id": "nightshade",
+          "name": "Nightshade"
+        },
+        {
+          "method": "28",
+          "id": "honeclaws",
+          "name": "Honeclaws"
+        },
+        {
+          "method": "33",
+          "id": "darkpulse",
+          "name": "Darkpulse"
+        },
+        {
+          "method": "38",
+          "id": "phantomforce",
+          "name": "Phantomforce"
+        },
+        {
+          "method": "43",
+          "id": "nastyplot",
+          "name": "Nastyplot"
+        },
+        {
+          "method": "48",
+          "id": "playrough",
+          "name": "Playrough"
+        },
+        {
+          "method": "53",
+          "id": "shadowball",
+          "name": "Shadowball"
+        },
+        {
+          "method": "58",
+          "id": "destinybond",
+          "name": "Destinybond"
+        },
+        {
+          "method": "tm",
+          "id": "attract",
+          "name": "Attract"
+        },
+        {
+          "method": "tm",
+          "id": "calmmind",
+          "name": "Calmmind"
+        },
+        {
+          "method": "tm",
+          "id": "confuseray",
+          "name": "Confuseray"
+        },
+        {
+          "method": "tm",
+          "id": "darkpulse",
+          "name": "Darkpulse"
+        },
+        {
+          "method": "tm",
+          "id": "dig",
+          "name": "Dig"
+        },
+        {
+          "method": "tm",
+          "id": "doubleteam",
+          "name": "Doubleteam"
+        },
+        {
+          "method": "tm",
+          "id": "drainingkiss",
+          "name": "Drainingkiss"
+        },
+        {
+          "method": "tm",
+          "id": "endure",
+          "name": "Endure"
+        },
+        {
+          "method": "tm",
+          "id": "facade",
+          "name": "Facade"
+        },
+        {
+          "method": "tm",
+          "id": "fling",
+          "name": "Fling"
+        },
+        {
+          "method": "tm",
+          "id": "focusblast",
+          "name": "Focusblast"
+        },
+        {
+          "method": "tm",
+          "id": "gigaimpact",
+          "name": "Gigaimpact"
+        },
+        {
+          "method": "tm",
+          "id": "hex",
+          "name": "Hex"
+        },
+        {
+          "method": "tm",
+          "id": "hyperbeam",
+          "name": "Hyperbeam"
+        },
+        {
+          "method": "tm",
+          "id": "knockoff",
+          "name": "Knockoff"
+        },
+        {
+          "method": "tm",
+          "id": "lightscreen",
+          "name": "Lightscreen"
+        },
+        {
+          "method": "tm",
+          "id": "metronome",
+          "name": "Metronome"
+        },
+        {
+          "method": "tm",
+          "id": "nightshade",
+          "name": "Nightshade"
+        },
+        {
+          "method": "tm",
+          "id": "payback",
+          "name": "Payback"
+        },
+        {
+          "method": "tm",
+          "id": "playrough",
+          "name": "Playrough"
+        },
+        {
+          "method": "tm",
+          "id": "protect",
+          "name": "Protect"
+        },
+        {
+          "method": "tm",
+          "id": "psychic",
+          "name": "Psychic"
+        },
+        {
+          "method": "tm",
+          "id": "rest",
+          "name": "Rest"
+        },
+        {
+          "method": "tm",
+          "id": "shadowball",
+          "name": "Shadowball"
+        },
+        {
+          "method": "tm",
+          "id": "shadowclaw",
+          "name": "Shadowclaw"
+        },
+        {
+          "method": "tm",
+          "id": "sleeptalk",
+          "name": "Sleeptalk"
+        },
+        {
+          "method": "tm",
+          "id": "snarl",
+          "name": "Snarl"
+        },
+        {
+          "method": "tm",
+          "id": "substitute",
+          "name": "Substitute"
+        },
+        {
+          "method": "tm",
+          "id": "taunt",
+          "name": "Taunt"
+        },
+        {
+          "method": "tm",
+          "id": "terablast",
+          "name": "Terablast"
+        },
+        {
+          "method": "tm",
+          "id": "thief",
+          "name": "Thief"
+        },
+        {
+          "method": "tm",
+          "id": "thunderwave",
+          "name": "Thunderwave"
+        },
+        {
+          "method": "tm",
+          "id": "trick",
+          "name": "Trick"
+        },
+        {
+          "method": "tm",
+          "id": "trickroom",
+          "name": "Trickroom"
+        },
+        {
+          "method": "tm",
+          "id": "willowisp",
+          "name": "Willowisp"
+        }
+      ],
+      "drops": [],
+      "evolution": null,
+      "pose": "assets/creatures/cubboo.png",
+      "idle": "assets/creatures/cubboo_idle.gif"
     },
     {
       "id": "faylure",
@@ -1315,18 +1629,24 @@
         "myths",
         "bloodmoon"
       ],
-      "lore": [],
+      "lore": [
+        "A beautiful yet terrifying entity, Faylure is said to appear in dreams, pulling victims into an endless, chilling nightmare.",
+        "Legends whisper that its gaze can trap souls, and those who meet it wake up unable to recall anything but a feeling of dread that never fades."
+      ],
       "abilities": [
         {
           "id": "deathblossom",
+          "hidden": false,
           "name": "Deathblossom"
         },
         {
           "id": "baddreams",
+          "hidden": false,
           "name": "Baddreams"
         },
         {
-          "id": "h:crimsonpact",
+          "id": "crimsonpact",
+          "hidden": true,
           "name": "Crimson Pact"
         }
       ],
@@ -2062,7 +2382,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/faylure.png"
+      "pose": "assets/creatures/faylure.png",
+      "idle": "assets/creatures/faylure_idle.gif"
     },
     {
       "id": "harpivoir",
@@ -2082,14 +2403,17 @@
       "abilities": [
         {
           "id": "predator",
+          "hidden": false,
           "name": "Predator"
         },
         {
           "id": "pressure",
+          "hidden": false,
           "name": "Pressure"
         },
         {
-          "id": "h:intimidate",
+          "id": "intimidate",
+          "hidden": true,
           "name": "Intimidate"
         }
       ],
@@ -3334,7 +3658,8 @@
           "220 friendship"
         ]
       },
-      "texture": "assets/creatures/harpivoir.png"
+      "pose": "assets/creatures/harpivoir.png",
+      "idle": "assets/creatures/harpivoir_idle.gif"
     },
     {
       "id": "lootoad",
@@ -3354,14 +3679,17 @@
       "abilities": [
         {
           "id": "pickup",
+          "hidden": false,
           "name": "Pickup"
         },
         {
           "id": "oompygoompy",
+          "hidden": false,
           "name": "Oompy Goompy"
         },
         {
-          "id": "h:magicbounce",
+          "id": "magicbounce",
+          "hidden": true,
           "name": "Magicbounce"
         }
       ],
@@ -4042,7 +4370,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/lootoad.png"
+      "pose": "assets/creatures/lootoad.png",
+      "idle": "assets/creatures/lootoad_idle.gif"
     },
     {
       "id": "luminimp",
@@ -4063,6 +4392,7 @@
       "abilities": [
         {
           "id": "xenoluminescence",
+          "hidden": false,
           "name": "Xenoluminescence"
         }
       ],
@@ -4258,7 +4588,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/luminimp.png"
+      "pose": "assets/creatures/luminimp.png",
+      "idle": "assets/creatures/luminimp_idle.gif"
     },
     {
       "id": "magipole",
@@ -4278,14 +4609,17 @@
       "abilities": [
         {
           "id": "swiftswim",
+          "hidden": false,
           "name": "Swiftswim"
         },
         {
           "id": "damp",
+          "hidden": false,
           "name": "Damp"
         },
         {
-          "id": "h:magicbounce",
+          "id": "magicbounce",
+          "hidden": true,
           "name": "Magicbounce"
         }
       ],
@@ -4831,7 +5165,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/magipole.png"
+      "pose": "assets/creatures/magipole.png",
+      "idle": "assets/creatures/magipole_idle.gif"
     },
     {
       "id": "mimishroom",
@@ -4849,14 +5184,17 @@
       "abilities": [
         {
           "id": "effectspore",
+          "hidden": false,
           "name": "Effectspore"
         },
         {
           "id": "pickup",
+          "hidden": false,
           "name": "Pickup"
         },
         {
-          "id": "h:sporepup",
+          "id": "sporepup",
+          "hidden": true,
           "name": "Sporepup"
         }
       ],
@@ -5007,7 +5345,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/mimishroom.png"
+      "pose": "assets/creatures/mimishroom.png",
+      "idle": "assets/creatures/mimishroom_idle.gif"
     },
     {
       "id": "scryu",
@@ -5028,14 +5367,17 @@
       "abilities": [
         {
           "id": "clairvoyance",
+          "hidden": false,
           "name": "Clairvoyance"
         },
         {
           "id": "steelyspirit",
+          "hidden": false,
           "name": "Steelyspirit"
         },
         {
-          "id": "h:filter",
+          "id": "filter",
+          "hidden": true,
           "name": "Filter"
         }
       ],
@@ -5701,7 +6043,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/scryu.png"
+      "pose": "assets/creatures/scryu.png",
+      "idle": "assets/creatures/scryu_idle.gif"
     },
     {
       "id": "selyn",
@@ -5723,10 +6066,12 @@
       "abilities": [
         {
           "id": "moonmaidenedict",
+          "hidden": false,
           "name": "Moonmaiden Edict"
         },
         {
-          "id": "h:telepathy",
+          "id": "telepathy",
+          "hidden": true,
           "name": "Telepathy"
         }
       ],
@@ -6467,7 +6812,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/selyn.png"
+      "pose": "assets/creatures/selyn.png",
+      "idle": "assets/creatures/selyn_idle.gif"
     },
     {
       "id": "shroomtail",
@@ -6485,14 +6831,17 @@
       "abilities": [
         {
           "id": "effectspore",
+          "hidden": false,
           "name": "Effectspore"
         },
         {
           "id": "pickup",
+          "hidden": false,
           "name": "Pickup"
         },
         {
-          "id": "h:sporepup",
+          "id": "sporepup",
+          "hidden": true,
           "name": "Sporepup"
         }
       ],
@@ -6643,7 +6992,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/shroomtail.png"
+      "pose": "assets/creatures/shroomtail.png",
+      "idle": "assets/creatures/shroomtail_idle.gif"
     },
     {
       "id": "sughoulette",
@@ -6661,14 +7011,17 @@
       "abilities": [
         {
           "id": "sweetveil",
+          "hidden": false,
           "name": "Sweetveil"
         },
         {
           "id": "cursedbody",
+          "hidden": false,
           "name": "Cursedbody"
         },
         {
-          "id": "h:saccharinetouch",
+          "id": "saccharinetouch",
+          "hidden": true,
           "name": "Saccharine Touch"
         }
       ],
@@ -6859,7 +7212,8 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/sughoulette.png"
+      "pose": "assets/creatures/sughoulette.png",
+      "idle": "assets/creatures/sughoulette_idle.gif"
     },
     {
       "id": "thaumatoad",
@@ -6879,14 +7233,17 @@
       "abilities": [
         {
           "id": "thaumaturgy",
+          "hidden": false,
           "name": "Thaumaturgy"
         },
         {
           "id": "contrary",
+          "hidden": false,
           "name": "Contrary"
         },
         {
-          "id": "h:magicbounce",
+          "id": "magicbounce",
+          "hidden": true,
           "name": "Magicbounce"
         }
       ],
@@ -7627,12 +7984,13 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/thaumatoad.png"
+      "pose": "assets/creatures/thaumatoad.png",
+      "idle": "assets/creatures/thaumatoad_idle.gif"
     },
     {
       "id": "unown_zodiac",
       "kind": "Fakemon",
-      "name": "Unown Zodiac",
+      "name": "Unown Libra",
       "dex": 9082,
       "types": [
         "psychic"
@@ -7648,10 +8006,12 @@
       "abilities": [
         {
           "id": "celestial",
+          "hidden": false,
           "name": "Celestial"
         },
         {
-          "id": "h:celestial",
+          "id": "celestial",
+          "hidden": true,
           "name": "Celestial"
         }
       ],
@@ -7692,11 +8052,12 @@
         }
       ],
       "evolution": null,
-      "texture": null
+      "pose": "assets/creatures/unown_zodiac.png",
+      "idle": "assets/creatures/unown_zodiac_idle.gif"
     },
     {
       "id": "milotic_bloodmoon",
-      "kind": "Variant",
+      "kind": "Form",
       "name": "Milotic Bloodmoon",
       "dex": 350,
       "types": [
@@ -7715,14 +8076,17 @@
       "abilities": [
         {
           "id": "marvelscale",
+          "hidden": false,
           "name": "Marvelscale"
         },
         {
           "id": "abyssalelegy",
+          "hidden": false,
           "name": "Abyssal Elegy"
         },
         {
-          "id": "h:hemorrhymn",
+          "id": "hemorrhymn",
+          "hidden": true,
           "name": "Hemorrhymn"
         }
       ],
@@ -8343,11 +8707,12 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/milotic_bloodmoon.png"
+      "pose": "assets/creatures/milotic_bloodmoon.png",
+      "idle": "assets/creatures/milotic_bloodmoon_idle.gif"
     },
     {
       "id": "phantump_blossom",
-      "kind": "Variant",
+      "kind": "Form",
       "name": "Phantump Blossom",
       "dex": 708,
       "types": [
@@ -8358,18 +8723,24 @@
         "blossom",
         "myths"
       ],
-      "lore": [],
+      "lore": [
+        "This Phantump variant is adorned with cherry blossoms that glow faintly under the moonlight.",
+        "Legends say these blossoms carry the whispers of the forest, guiding the lost to safety or deeper into danger."
+      ],
       "abilities": [
         {
           "id": "deathblossom",
+          "hidden": false,
           "name": "Deathblossom"
         },
         {
           "id": "magicguard",
+          "hidden": false,
           "name": "Magicguard"
         },
         {
-          "id": "h:harvest",
+          "id": "harvest",
+          "hidden": true,
           "name": "Harvest"
         }
       ],
@@ -8870,11 +9241,12 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/phantump_blossom.png"
+      "pose": "assets/creatures/phantump_blossom.png",
+      "idle": "assets/creatures/phantump_blossom_idle.gif"
     },
     {
       "id": "sableye_bloodmoon",
-      "kind": "Variant",
+      "kind": "Form",
       "name": "Sableye Bloodmoon",
       "dex": null,
       "types": [
@@ -8893,14 +9265,17 @@
       "abilities": [
         {
           "id": "hemorrhymn",
+          "hidden": false,
           "name": "Hemorrhymn"
         },
         {
           "id": "crimsonpact",
+          "hidden": false,
           "name": "Crimson Pact"
         },
         {
-          "id": "h:prankster",
+          "id": "prankster",
+          "hidden": true,
           "name": "Prankster"
         }
       ],
@@ -9690,11 +10065,12 @@
       ],
       "drops": [],
       "evolution": null,
-      "texture": "assets/creatures/sableye_bloodmoon.png"
+      "pose": "assets/creatures/sableye_bloodmoon.png",
+      "idle": "assets/creatures/sableye_bloodmoon_idle.gif"
     },
     {
       "id": "tinkaton_draconic",
-      "kind": "Variant",
+      "kind": "Form",
       "name": "Tinkaton Draconic",
       "dex": 959,
       "types": [
@@ -9708,19 +10084,22 @@
       ],
       "lore": [
         "These playful Tinkaton soar on floating broadblades, eagerly hunting Carbink to collect their gemstones. They treat the chase like a mischievous game, happily adding each new crystal to their weapons!",
-        "It adores teasing Fairy-type Pokémon from midair by circling just out of their reach, then swooping in to snatch glittering prizes before darting off with a cheeky giggle."
+        "It adores teasing Fairy-type Pokemon from midair by circling just out of their reach, then swooping in to snatch glittering prizes before darting off with a cheeky giggle."
       ],
       "abilities": [
         {
           "id": "moldbreaker",
+          "hidden": false,
           "name": "Moldbreaker"
         },
         {
           "id": "essencereforge",
+          "hidden": false,
           "name": "Essence Reforge"
         },
         {
-          "id": "h:sharpness",
+          "id": "sharpness",
+          "hidden": true,
           "name": "Sharpness"
         }
       ],
@@ -10191,11 +10570,12 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/tinkaton_draconic.png"
+      "pose": "assets/creatures/tinkaton_draconic.png",
+      "idle": "assets/creatures/tinkaton_draconic_idle.gif"
     },
     {
       "id": "trevenant_blossom",
-      "kind": "Variant",
+      "kind": "Form",
       "name": "Trevenant Blossom",
       "dex": 709,
       "types": [
@@ -10207,18 +10587,24 @@
         "blossom",
         "myths"
       ],
-      "lore": [],
+      "lore": [
+        "A haunting entity, its eerie cherry blossoms are said to lure the lost deeper into the woods.",
+        "Its twisted branches creak ominously, and the air around it grows heavy with an unsettling stillness. Folklore warns of those who vanish near its domain, forever lost in a nightmare."
+      ],
       "abilities": [
         {
           "id": "deathblossom",
+          "hidden": false,
           "name": "Deathblossom"
         },
         {
           "id": "magicguard",
+          "hidden": false,
           "name": "Magicguard"
         },
         {
-          "id": "h:harvest",
+          "id": "harvest",
+          "hidden": true,
           "name": "Harvest"
         }
       ],
@@ -10874,67 +11260,40 @@
         }
       ],
       "evolution": null,
-      "texture": "assets/creatures/trevenant_blossom.png"
+      "pose": "assets/creatures/trevenant_blossom.png",
+      "idle": "assets/creatures/trevenant_blossom_idle.gif"
     },
     {
-      "id": "unown_zodiac_libra",
-      "kind": "Variant",
-      "name": "Libra",
+      "id": "sacrivlade",
+      "kind": "Form",
+      "name": "Sacrivlade",
       "dex": null,
       "types": [
-        "psychic"
+        "psychic",
+        "fighting"
       ],
       "labels": [
-        "zodiac",
-        "libra",
-        "myths"
+        "custom",
+        "form"
       ],
-      "lore": [
-        "This Unown takes the shape of the celestial scales, drifting silently as it observes the balance of all things.",
-        "Ancient myths claim it appears when fate must be weighed, its presence subtly tipping outcomes toward equilibrium or ruin."
-      ],
-      "abilities": [
-        {
-          "id": "celestial",
-          "name": "Celestial"
-        },
-        {
-          "id": "h:celestial",
-          "name": "Celestial"
-        }
-      ],
-      "stats": {
-        "hp": 48,
-        "attack": 48,
-        "defence": 48,
-        "special_attack": 48,
-        "special_defence": 48,
-        "speed": 48
-      },
-      "total": 288,
-      "height": 5,
-      "weight": 50,
-      "catchRate": 45,
-      "moves": [
-        {
-          "method": "1",
-          "id": "horoscope",
-          "name": "Horoscope"
-        },
-        {
-          "method": "1",
-          "id": "cosmicpower",
-          "name": "Cosmicpower"
-        },
-        {
-          "method": "1",
-          "id": "mysticalpower",
-          "name": "Mysticalpower"
-        }
-      ],
+      "lore": [],
+      "abilities": [],
+      "stats": {},
+      "total": 0,
+      "height": null,
+      "weight": null,
+      "catchRate": null,
+      "moves": [],
       "drops": [],
-      "evolution": null,
-      "texture": "assets/creatures/unown_zodiac_libra.png"
+      "evolution": {
+        "from": "Gallade",
+        "method": "Item Interact",
+        "requirements": [
+          "Oathblade"
+        ]
+      },
+      "pose": "assets/creatures/sacrivlade.png",
+      "idle": "assets/creatures/sacrivlade_idle.gif"
     }
   ],
   "items": [
@@ -11008,7 +11367,7 @@
       "name": "Blood Moon",
       "tone": "crimson",
       "summary": "The Blood Moon rises. Wild Pokemon grow restless.",
-      "detail": "A sinister lunar force empowers the moves used by Normal-type Pokémon, heals Dark-type Pokémon at the end of each turn, makes Poison-type moves able to hit Steel-type Pokémon, and lowers the highest stat of Pokémon who get a status condition.",
+      "detail": "A sinister lunar force empowers the moves used by Normal-type Pokemon, heals Dark-type Pokemon at the end of each turn, makes Poison-type moves able to hit Steel-type Pokemon, and lowers the highest stat of Pokemon who get a status condition.",
       "image": "assets/moons/red_moon.png"
     },
     {
@@ -11024,7 +11383,7 @@
       "name": "Blue Moon",
       "tone": "azure",
       "summary": "The Blue Moon rises. Cool light covers the sky.",
-      "detail": "A frigid lunar force empowers the moves used by Ice-type Pokémon, heals Water-type Pokémon at the end of each turn, makes Psychic-type moves able to hit Dark-type Pokémon, and hurts Pokémon who have their Speed stat lowered.",
+      "detail": "A frigid lunar force empowers the moves used by Ice-type Pokemon, heals Water-type Pokemon at the end of each turn, makes Psychic-type moves able to hit Dark-type Pokemon, and hurts Pokemon who have their Speed stat lowered.",
       "image": "assets/moons/bluemoonsprite.png"
     }
   ]
