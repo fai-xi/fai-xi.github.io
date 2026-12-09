@@ -3,100 +3,101 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#14090c">
+  <meta name="theme-color" content="#110d19">
   <meta name="description" content="Wiki for Fai's Mythical Monstrosities.">
   <title>Fai's Mythical Wiki</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="site-bar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <img id="brand-icon" alt="">
-        <span>Fai's Mythical Wiki</span>
-      </a>
-      <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-      <nav id="site-nav" aria-label="Main navigation">
-        <a href="#pokedex">Bestiary</a>
-        <a href="#moons">Lunar Moons</a>
-        <a href="#items">Items</a>
-        <a href="https://discord.gg/snb5BGpH7Q" target="_blank" rel="noopener noreferrer">Discord</a>
-      </nav>
-    </div>
+  <header class="mobile-bar">
+    <a class="brand" href="#creatures">
+      <img id="mobile-icon" alt="">
+      <span>Fai's Mythical Wiki</span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
   </header>
 
-  <main id="top" class="container">
-    <section class="intro-box">
-      <img id="intro-icon" class="intro-sprite" alt="">
-      <div class="intro-text">
-        <h1>Fai's Mythical Monstrosities</h1>
-        <p>Wiki for the Fai's Mythical Monstrosities Cobblemon mod. Hover a creature to watch its idle animation, or click to see stats, drops, and moves!</p>
+  <div class="wiki-shell">
+    <aside id="sidebar" class="sidebar" aria-label="Wiki navigation and filters">
+      <div class="sidebar-top">
+        <a class="brand sidebar-brand" href="#creatures">
+          <img id="brand-icon" alt="">
+          <div>
+            <strong>Fai's Mythical</strong>
+            <small>Mod Wiki</small>
+          </div>
+        </a>
+        <nav class="side-nav" aria-label="Sections">
+          <button class="nav-tab active" type="button" data-view="creatures">
+            <span>Creatures</span>
+            <b id="creature-count">0</b>
+          </button>
+          <button class="nav-tab" type="button" data-view="moons">
+            <span>Lunar Moons</span>
+            <b id="event-count">3</b>
+          </button>
+          <button class="nav-tab" type="button" data-view="items">
+            <span>Items</span>
+            <b id="item-count">9</b>
+          </button>
+        </nav>
       </div>
-      <img id="intro-moon" class="intro-moon" alt="">
-    </section>
 
-    <section id="pokedex" class="wiki-section">
-      <div class="section-bar">
-        <h2>Bestiary (<span id="creature-count">0</span>)</h2>
-        <span class="section-note">Hover a card for its idle animation, or click for stats and moves.</span>
+      <div id="sidebar-filters" class="sidebar-filters">
+        <label class="search-field">
+          <span>Search</span>
+          <input id="search-input" type="search" placeholder="Search creatures..." autocomplete="off">
+        </label>
+        <div id="kind-filters" class="kind-segment" aria-label="Filter by category"></div>
+        <div class="filter-block">
+          <span class="filter-label">Types</span>
+          <div id="type-filters" class="type-filters" aria-label="Filter by type"></div>
+        </div>
       </div>
-      <div class="toolbar">
-        <input id="search-input" class="search-input" type="search" placeholder="Search creature, type, or ability..." autocomplete="off" aria-label="Search creatures">
-        <div id="kind-filters" class="kind-filters" aria-label="Filter by category"></div>
-      </div>
-      <div id="type-filters" class="type-filters" aria-label="Filter by type"></div>
-      <div id="creature-grid" class="creature-grid" aria-live="polite"></div>
-      <p id="empty-state" class="empty-state" hidden>No matching creatures found.</p>
-    </section>
 
-    <section id="moons" class="wiki-section">
-      <div class="section-bar">
-        <h2>Lunar Moons (<span id="event-count">3</span>)</h2>
-        <span class="section-note">Night conditions that shift spawns and battle rules.</span>
+      <div class="sidebar-foot">
+        <a class="discord-link" href="https://discord.gg/snb5BGpH7Q" target="_blank" rel="noopener noreferrer">Discord Server</a>
       </div>
-      <div id="event-grid" class="event-grid"></div>
-    </section>
+    </aside>
 
-    <section id="items" class="wiki-section">
-      <div class="section-bar">
-        <h2>Items (<span id="item-count">9</span>)</h2>
-        <span class="section-note">Gemstones, evolution relics, and items in the mod.</span>
-      </div>
-      <div class="bag-table-wrap">
-        <table class="bag-table">
-          <thead>
-            <tr>
-              <th>Sprite</th>
-              <th>Item</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody id="artifact-grid"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+    <main class="workspace">
+      <section id="view-creatures" class="wiki-view">
+        <div class="view-head">
+          <div>
+            <h1>Creatures</h1>
+            <p class="view-sub" id="results-meta">Hover a card to preview its idle animation, or click to view its full page.</p>
+          </div>
+        </div>
+        <div id="creature-grid" class="creature-grid" aria-live="polite"></div>
+        <p id="empty-state" class="empty-state" hidden>No matching creatures found.</p>
+      </section>
 
-  <dialog id="creature-dialog" class="creature-dialog">
-    <div class="dialog-header">
-      <span id="dialog-title">Creature Entry</span>
-      <button class="dialog-close" type="button" aria-label="Close entry">Close</button>
-    </div>
-    <div id="dialog-content" class="dialog-body"></div>
-  </dialog>
+      <section id="view-detail" class="wiki-view" hidden></section>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img id="footer-icon" alt="">
-        <span>Fai's Mythical Monstrosities Wiki</span>
-      </div>
-      <a href="https://discord.gg/snb5BGpH7Q" target="_blank" rel="noopener noreferrer">Join the Discord</a>
-    </div>
-  </footer>
+      <section id="view-moons" class="wiki-view" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Lunar Moons</h1>
+            <p class="view-sub">Nighttime world conditions that change wild spawns and battle rules.</p>
+          </div>
+        </div>
+        <div id="event-grid" class="event-grid"></div>
+      </section>
+
+      <section id="view-items" class="wiki-view" hidden>
+        <div class="view-head">
+          <div>
+            <h1>Items</h1>
+            <p class="view-sub">Gemstones, evolution relics, and items added by the mod.</p>
+          </div>
+        </div>
+        <div id="artifact-grid" class="item-grid"></div>
+      </section>
+    </main>
+  </div>
 
   <script src="app.js" defer></script>
 </body>

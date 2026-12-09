@@ -1,17 +1,27 @@
 const typeColors = {
-  normal: "#6e6865", fire: "#a63e28", water: "#315b8c", electric: "#9e7c24", grass: "#3d7037",
-  ice: "#3e7785", fighting: "#8c2b35", poison: "#6d347d", ground: "#85522d", flying: "#4e6291",
-  psychic: "#993b5a", bug: "#5c7022", rock: "#756544", ghost: "#4b3c75", dragon: "#414394",
-  dark: "#473b47", steel: "#46606e", fairy: "#964a79"
+  normal: "#9c94a8", fire: "#e8784e", water: "#5c9ce0", electric: "#e0bd48", grass: "#72ad5e",
+  ice: "#75c8cf", fighting: "#c95b55", poison: "#a86bc4", ground: "#c48d5a", flying: "#8aa8dc",
+  psychic: "#d96ea0", bug: "#92ab48", rock: "#ad966e", ghost: "#8c72c7", dragon: "#7461de",
+  dark: "#756a85", steel: "#8b9cad", fairy: "#d98cbd"
 };
 const statLabels = { hp: "HP", attack: "Attack", defence: "Defense", special_attack: "Sp. Atk", special_defence: "Sp. Def", speed: "Speed" };
-const state = { data: null, query: "", type: "all", kind: "all" };
+const state = { data: null, view: "creatures", activeId: null, query: "", type: "all", kind: "all" };
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
-const typeBadge = (type) => `<span class="type-badge" style="--type-color:${typeColors[type] ?? "#543a42"}">${escapeHtml(type)}</span>`;
+const typePill = (type) => `<span class="type-pill"><i class="type-dot" style="--dot-color:${typeColors[type] ?? "#9b8fb5"}"></i>${escapeHtml(type)}</span>`;
 const formatDex = (dex) => dex ? `No. ${String(dex).padStart(4, "0")}` : "Form";
-const primaryColor = (creature) => typeColors[creature.types[0]] ?? "#8f1d2c";
-const statTier = (value) => value < 60 ? "low" : value < 90 ? "mid" : value < 115 ? "good" : "high";
+
+function setView(viewName, hashValue = null) {
+  state.view = viewName;
+  document.querySelectorAll(".wiki-view").forEach((el) => { el.hidden = el.id !== `view-${viewName}`; });
+  const navKey = viewName === "detail" ? "creatures" : viewName;
+  document.querySelectorAll(".nav-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.view === navKey));
+  document.querySelector("#sidebar-filters").hidden = viewName !== "creatures";
+  if (hashValue) history.replaceState(null, "", hashValue);
+  document.querySelector("#sidebar").classList.remove("open");
+  document.querySelector(".menu-button").setAttribute("aria-expanded", "false");
+  window.scrollTo({ top: 0, behavior: "auto" });
+}
 
 function renderCreatures() {
   const grid = document.querySelector("#creature-grid");
@@ -24,11 +34,18 @@ function renderCreatures() {
     return matchesQuery && matchesType && matchesKind;
   });
 
+  const meta = document.querySelector("#results-meta");
+  if (filtered.length === state.data.creatures.length) {
+    meta.textContent = "Hover a card to preview its idle animation, or click to view its full page.";
+  } else {
+    meta.textContent = `Showing ${filtered.length} of ${state.data.creatures.length} creatures.`;
+  }
+
   grid.innerHTML = filtered.map((creature) => {
     const imgSrc = creature.pose || creature.idle || "";
     const idleSrc = creature.idle || imgSrc;
-    return `<button class="creature-card" type="button" data-creature="${escapeHtml(creature.id)}" style="--type-color:${primaryColor(creature)}">
-      <div class="card-meta">
+    return `<button class="creature-card" type="button" data-creature="${escapeHtml(creature.id)}">
+      <div class="card-top">
         <span class="dex-num">${formatDex(creature.dex)}</span>
         <span class="kind-tag">${escapeHtml(creature.kind)}</span>
       </div>
@@ -37,7 +54,7 @@ function renderCreatures() {
       </div>
       <h3>${escapeHtml(creature.name)}</h3>
       <div class="card-bottom">
-        <div class="type-row">${creature.types.map(typeBadge).join("")}</div>
+        <div class="type-row">${creature.types.map(typePill).join("")}</div>
         ${creature.total ? `<span class="bst-tag">BST ${creature.total}</span>` : ""}
       </div>
     </button>`;
@@ -58,7 +75,7 @@ function renderCreatures() {
 function renderFilters() {
   const kinds = ["all", "Fakemon", "Form"];
   const kindBox = document.querySelector("#kind-filters");
-  kindBox.innerHTML = kinds.map((kind) => `<button class="filter-chip ${kind === "all" ? "active" : ""}" type="button" data-kind="${kind}">${kind}</button>`).join("");
+  kindBox.innerHTML = kinds.map((kind) => `<button class="segment-btn ${kind === "all" ? "active" : ""}" type="button" data-kind="${kind}">${kind === "all" ? "All" : kind}</button>`).join("");
   kindBox.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
     state.kind = button.dataset.kind;
     kindBox.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
@@ -69,7 +86,7 @@ function renderFilters() {
   const container = document.querySelector("#type-filters");
   container.innerHTML = ["all", ...types].map((type) => type === "all"
     ? `<button class="filter-chip active" type="button" data-type="all">All Types</button>`
-    : `<button class="filter-chip type-chip" type="button" data-type="${type}" style="--type-color:${typeColors[type] ?? "#543a42"}">${type}</button>`
+    : `<button class="filter-chip" type="button" data-type="${type}"><i class="type-dot" style="--dot-color:${typeColors[type] ?? "#9b8fb5"}"></i>${type}</button>`
   ).join("");
   container.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
     state.type = button.dataset.type;
@@ -81,6 +98,7 @@ function renderFilters() {
 function openCreature(id) {
   const creature = state.data.creatures.find((entry) => entry.id === id);
   if (!creature) return;
+  state.activeId = id;
 
   const idleSrc = creature.idle || creature.pose || "";
   const poseSrc = creature.pose || creature.idle || "";
@@ -89,115 +107,133 @@ function openCreature(id) {
     <tr>
       <th>${statLabels[key] ?? escapeHtml(key)}</th>
       <td class="stat-val">${value}</td>
-      <td class="stat-bar-cell"><span class="stat-track"><i class="stat-fill ${statTier(value)}" style="width:${Math.min(100, (value / 160) * 100)}%"></i></span></td>
+      <td><span class="stat-track"><i class="stat-fill ${value >= 100 ? "high" : ""}" style="width:${Math.min(100, (value / 160) * 100)}%"></i></span></td>
     </tr>`).join("");
 
   const levelMoves = creature.moves.filter((move) => /^\d+$/.test(move.method));
   const otherMoves = creature.moves.filter((move) => !/^\d+$/.test(move.method));
   const evolution = creature.evolution
-    ? `<div class="evo-strip"><b>${escapeHtml(creature.evolution.from)}</b><span>&rarr;</span><span class="evo-method">${escapeHtml(creature.evolution.method)}${creature.evolution.requirements.length ? `: ${creature.evolution.requirements.map(escapeHtml).join(", ")}` : ""}</span><span>&rarr;</span><b>${escapeHtml(creature.name)}</b></div>`
-    : null;
+    ? `<div class="detail-evo"><b>${escapeHtml(creature.evolution.from)}</b><span class="muted">&rarr; ${escapeHtml(creature.evolution.method)}${creature.evolution.requirements.length ? ` (${creature.evolution.requirements.map(escapeHtml).join(", ")})` : ""} &rarr;</span><b>${escapeHtml(creature.name)}</b></div>`
+    : "";
 
-  document.querySelector("#dialog-title").textContent = `${creature.name} (${formatDex(creature.dex)})`;
-  document.querySelector("#dialog-content").innerHTML = `
-    <div class="wiki-entry" style="--type-color:${primaryColor(creature)}">
-      <div class="entry-main">
-        <section class="wiki-box">
-          <h3>Dex Entry</h3>
-          ${creature.lore.length ? creature.lore.map((line) => `<p class="dex-quote">${escapeHtml(line)}</p>`).join("") : "<p class=\"dex-quote\">No dex entry written yet.</p>"}
-        </section>
-        ${evolution ? `<section class="wiki-box"><h3>Evolution</h3>${evolution}</section>` : ""}
-        <section class="wiki-box">
-          <h3>Base Stats</h3>
-          ${hasStats ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${creature.total}</td><td></td></tr></table>` : "<p>Inherits base species stats.</p>"}
-        </section>
-        ${creature.drops.length ? `
-          <section class="wiki-box">
-            <h3>Drops</h3>
-            <table class="move-table">
-              <thead><tr><th>Item</th><th>Chance / Quantity</th></tr></thead>
-              <tbody>${creature.drops.map((drop) => `<tr><td>${escapeHtml(drop.name)}</td><td>${drop.chance ? `${drop.chance}%` : escapeHtml(drop.quantity || "1")}</td></tr>`).join("")}</tbody>
-            </table>
-          </section>` : ""}
-        ${(levelMoves.length || otherMoves.length) ? `
-          <section class="wiki-box">
-            <h3>Learnset</h3>
-            <div class="learnset-wrap">
-              <div>
-                <table class="move-table">
-                  <thead><tr><th>Lv.</th><th>By Leveling Up</th></tr></thead>
-                  <tbody>${levelMoves.map((move) => `<tr><td class="move-col">${escapeHtml(move.method)}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
-                </table>
-              </div>
-              <div>
-                <table class="move-table">
-                  <thead><tr><th>Method</th><th>Other Moves</th></tr></thead>
-                  <tbody>${otherMoves.map((move) => `<tr><td class="move-col">${escapeHtml(move.method.toUpperCase())}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
-                </table>
-              </div>
-            </div>
-          </section>` : ""}
-      </div>
-      <aside class="infobox">
-        <div class="infobox-head">
-          <h2>${escapeHtml(creature.name)}</h2>
+  const container = document.querySelector("#view-detail");
+  container.innerHTML = `
+    <button class="back-button" type="button">&larr; Back to Creatures</button>
+    <div class="detail-hero">
+      <div>
+        <div class="detail-meta">
           <span class="dex-num">${formatDex(creature.dex)}</span>
+          <span class="kind-tag">${escapeHtml(creature.kind)}</span>
         </div>
-        <div class="infobox-stage">
-          <img id="modal-model-img" src="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} animated idle">
+        <h1>${escapeHtml(creature.name)}</h1>
+        <div class="type-row">${creature.types.map(typePill).join("")}</div>
+        <div class="detail-lore">
+          ${creature.lore.length ? creature.lore.map((line) => `<p>${escapeHtml(line)}</p>`).join("") : "<p>No dex entry written yet.</p>"}
+        </div>
+        ${evolution}
+      </div>
+      <div class="detail-showcase">
+        <div class="detail-stage">
+          <img id="detail-model-img" src="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} animated idle">
         </div>
         <div class="mode-toggle">
           <button class="mode-btn active" type="button" data-mode="idle">Idle Animation</button>
           <button class="mode-btn" type="button" data-mode="pose">Static Pose</button>
         </div>
-        <div class="info-rows">
-          <div class="info-row"><span class="info-row-label">Type</span><div class="type-row">${creature.types.map(typeBadge).join("")}</div></div>
-          <div class="info-row"><span class="info-row-label">Category</span>${escapeHtml(creature.kind)}</div>
-          <div class="info-row"><span class="info-row-label">Abilities</span>${creature.abilities.map((ability) => `<span class="ability-pill">${escapeHtml(ability.name)}${ability.hidden ? "<small>(Hidden)</small>" : ""}</span>`).join("") || "Inherits base species"}</div>
-          ${creature.height || creature.weight ? `<div class="info-row"><span class="info-row-label">Height / Weight</span>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "-"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "-"}</div>` : ""}
-          ${creature.catchRate ? `<div class="info-row"><span class="info-row-label">Catch Rate</span>${creature.catchRate}</div>` : ""}
-        </div>
-      </aside>
+      </div>
+    </div>
+
+    <div class="detail-strip">
+      <div class="strip-cell">
+        <span class="label">Abilities</span>
+        <div class="ability-list">${creature.abilities.map((ability) => `<span class="ability-tag">${escapeHtml(ability.name)}${ability.hidden ? "<small>(Hidden)</small>" : ""}</span>`).join("") || "Inherits base species"}</div>
+      </div>
+      <div class="strip-cell">
+        <span class="label">Height / Weight</span>
+        <b>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "-"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "-"}</b>
+      </div>
+      <div class="strip-cell">
+        <span class="label">Catch Rate</span>
+        <b>${creature.catchRate ?? "-"}</b>
+      </div>
+      <div class="strip-cell">
+        <span class="label">Base Stat Total</span>
+        <b>${creature.total || "Base species"}</b>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <section class="panel-box">
+        <h2>Base Stats</h2>
+        ${hasStats ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${creature.total}</td><td></td></tr></table>` : "<p class=\"view-sub\">Inherits base species stats.</p>"}
+      </section>
+      ${creature.drops.length ? `
+        <section class="panel-box">
+          <h2>Drops</h2>
+          <table class="data-table">
+            <thead><tr><th>Item</th><th>Chance / Quantity</th></tr></thead>
+            <tbody>${creature.drops.map((drop) => `<tr><td>${escapeHtml(drop.name)}</td><td>${drop.chance ? `${drop.chance}%` : escapeHtml(drop.quantity || "1")}</td></tr>`).join("")}</tbody>
+          </table>
+        </section>` : ""}
+      ${(levelMoves.length || otherMoves.length) ? `
+        <section class="panel-box">
+          <h2>Learnset</h2>
+          <div class="learnset-wrap">
+            <div>
+              <table class="data-table">
+                <thead><tr><th>Lv.</th><th>Level Up Moves</th></tr></thead>
+                <tbody>${levelMoves.map((move) => `<tr><td class="col-code">${escapeHtml(move.method)}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
+              </table>
+            </div>
+            <div>
+              <table class="data-table">
+                <thead><tr><th>Method</th><th>Other Moves</th></tr></thead>
+                <tbody>${otherMoves.map((move) => `<tr><td class="col-code">${escapeHtml(move.method.toUpperCase())}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
+              </table>
+            </div>
+          </div>
+        </section>` : ""}
     </div>`;
 
-  const modalImg = document.querySelector("#modal-model-img");
-  document.querySelectorAll(".mode-btn").forEach((btn) => {
+  container.querySelector(".back-button").addEventListener("click", () => {
+    state.activeId = null;
+    setView("creatures", "#creatures");
+  });
+
+  const detailImg = container.querySelector("#detail-model-img");
+  container.querySelectorAll(".mode-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const mode = btn.dataset.mode;
-      modalImg.src = mode === "pose" ? poseSrc : idleSrc;
-      document.querySelectorAll(".mode-btn").forEach((other) => other.classList.toggle("active", other === btn));
+      detailImg.src = mode === "pose" ? poseSrc : idleSrc;
+      container.querySelectorAll(".mode-btn").forEach((other) => other.classList.toggle("active", other === btn));
     });
   });
 
-  const dialog = document.querySelector("#creature-dialog");
-  dialog.showModal();
-  history.replaceState(null, "", `#creature=${encodeURIComponent(id)}`);
+  setView("detail", `#creature=${encodeURIComponent(id)}`);
 }
 
 function renderEvents() {
   document.querySelector("#event-grid").innerHTML = state.data.events.map((event) => `
-    <article class="event-card ${event.tone}">
+    <article class="event-card">
       <div class="event-head">
-        <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.name)}">
+        <div class="moon-tile"><img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.name)}"></div>
         <h3>${escapeHtml(event.name)}</h3>
       </div>
-      <div class="event-body">
-        <p class="event-summary">${escapeHtml(event.summary)}</p>
-        <p class="event-detail">${escapeHtml(event.detail || "")}</p>
-      </div>
+      <p class="event-summary">${escapeHtml(event.summary)}</p>
+      <p class="event-detail">${escapeHtml(event.detail || "")}</p>
     </article>`).join("");
 }
 
 function renderArtifacts() {
   document.querySelector("#artifact-grid").innerHTML = state.data.items.map((item) => `
-    <tr>
-      <td class="bag-sprite-cell"><div class="bag-slot">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}</div></td>
-      <td class="bag-name">${escapeHtml(item.name)}</td>
-      <td>
-        <div>${escapeHtml(item.description || "")}</div>
-        ${item.lore ? `<div class="bag-lore">${escapeHtml(item.lore)}</div>` : ""}
-      </td>
-    </tr>`).join("");
+    <article class="item-card">
+      <div class="item-tile">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}</div>
+      <div>
+        <h3>${escapeHtml(item.name)}</h3>
+        <p>${escapeHtml(item.description || "")}</p>
+        ${item.lore ? `<p class="item-lore">${escapeHtml(item.lore)}</p>` : ""}
+      </div>
+    </article>`).join("");
 }
 
 async function init() {
@@ -205,10 +241,7 @@ async function init() {
   if (!response.ok) throw new Error("Failed to load wiki data.");
   state.data = await response.json();
   document.querySelector("#brand-icon").src = state.data.logo;
-  document.querySelector("#intro-icon").src = state.data.logo;
-  document.querySelector("#footer-icon").src = state.data.logo;
-  const bloodMoon = state.data.events.find((event) => event.id === "blood");
-  if (bloodMoon?.image) document.querySelector("#intro-moon").src = bloodMoon.image;
+  document.querySelector("#mobile-icon").src = state.data.logo;
   document.querySelector("#creature-count").textContent = state.data.creatures.length;
   document.querySelector("#event-count").textContent = state.data.events.length;
   document.querySelector("#item-count").textContent = state.data.items.length;
@@ -216,26 +249,44 @@ async function init() {
   renderCreatures();
   renderEvents();
   renderArtifacts();
-  const hashId = location.hash.startsWith("#creature=") ? decodeURIComponent(location.hash.split("=")[1]) : null;
-  if (hashId) openCreature(hashId);
+
+  if (location.hash.startsWith("#creature=")) {
+    openCreature(decodeURIComponent(location.hash.split("=")[1]));
+  } else if (location.hash === "#moons") {
+    setView("moons", "#moons");
+  } else if (location.hash === "#items") {
+    setView("items", "#items");
+  } else {
+    setView("creatures");
+  }
 }
 
+document.querySelectorAll(".nav-tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const view = btn.dataset.view;
+    setView(view, `#${view}`);
+  });
+});
+document.querySelectorAll(".brand").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    setView("creatures", "#creatures");
+  });
+});
 document.querySelector("#search-input").addEventListener("input", (event) => {
   state.query = event.target.value;
   renderCreatures();
 });
 document.querySelector(".menu-button").addEventListener("click", (event) => {
-  const nav = document.querySelector("#site-nav");
-  nav.classList.toggle("open");
-  event.currentTarget.setAttribute("aria-expanded", nav.classList.contains("open"));
+  const sidebar = document.querySelector("#sidebar");
+  const open = sidebar.classList.toggle("open");
+  event.currentTarget.setAttribute("aria-expanded", String(open));
 });
-document.querySelectorAll("#site-nav a").forEach((link) => link.addEventListener("click", () => document.querySelector("#site-nav").classList.remove("open")));
-document.querySelector(".dialog-close").addEventListener("click", () => document.querySelector("#creature-dialog").close());
-document.querySelector("#creature-dialog").addEventListener("close", () => {
-  if (location.hash.startsWith("#creature=")) history.replaceState(null, "", "#pokedex");
-});
-document.querySelector("#creature-dialog").addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) event.currentTarget.close();
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && state.view === "detail") {
+    state.activeId = null;
+    setView("creatures", "#creatures");
+  }
 });
 init().catch((error) => {
   document.querySelector("#creature-grid").innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`;
