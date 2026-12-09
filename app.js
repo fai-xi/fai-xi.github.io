@@ -26,7 +26,7 @@ function renderCreatures() {
       <h3>${escapeHtml(creature.name)}</h3>
       <div class="type-row">${creature.types.map(typeBadge).join("")}</div>
       <p class="card-lore">${escapeHtml(creature.lore[0] || "Field notes pending.")}</p>
-      <div class="card-footer"><span>Base total ${creature.total || "—"}</span><span class="stat-spark">${values.map((value) => `<i style="height:${Math.max(4, value / 7)}px"></i>`).join("")}</span></div>
+      <div class="card-footer"><span>Base total ${creature.total || "-"}</span><span class="stat-spark">${values.map((value) => `<i style="height:${Math.max(4, value / 7)}px"></i>`).join("")}</span></div>
     </button>`;
   }).join("");
   document.querySelector("#empty-state").hidden = filtered.length > 0;
