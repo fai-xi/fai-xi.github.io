@@ -5,22 +5,29 @@ const typeColors = {
   dark: "#756a85", steel: "#8b9cad", fairy: "#d98cbd"
 };
 const statLabels = { hp: "HP", attack: "Attack", defence: "Defense", special_attack: "Sp. Atk", special_defence: "Sp. Def", speed: "Speed" };
-const state = { data: null, view: "creatures", activeId: null, query: "", type: "all", kind: "all" };
+const state = { data: null, query: "", type: "all", kind: "all", moon: "blue" };
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
 const typePill = (type) => `<span class="type-pill"><i class="type-dot" style="--dot-color:${typeColors[type] ?? "#9b8fb5"}"></i>${escapeHtml(type)}</span>`;
 const formatDex = (dex) => dex ? `No. ${String(dex).padStart(4, "0")}` : "Form";
 
-function setView(viewName, hashValue = null) {
-  state.view = viewName;
-  document.querySelectorAll(".wiki-view").forEach((el) => { el.hidden = el.id !== `view-${viewName}`; });
-  const navKey = viewName === "detail" ? "creatures" : viewName;
-  document.querySelectorAll(".nav-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.view === navKey));
-  document.querySelector("#sidebar-filters").hidden = viewName !== "creatures";
-  if (hashValue) history.replaceState(null, "", hashValue);
-  document.querySelector("#sidebar").classList.remove("open");
-  document.querySelector(".menu-button").setAttribute("aria-expanded", "false");
-  window.scrollTo({ top: 0, behavior: "auto" });
+function setHeroMoon(moonId) {
+  if (!state.data?.events?.length) return;
+  const event = state.data.events.find((entry) => entry.id === moonId) || state.data.events.find((entry) => entry.id === "blue") || state.data.events[0];
+  if (!event) return;
+  state.moon = event.id;
+  const orbit = document.querySelector("#hero-orbit");
+  const img = document.querySelector("#hero-moon");
+  const caption = document.querySelector("#hero-moon-caption");
+  if (orbit) orbit.dataset.tone = event.tone || "azure";
+  if (img) {
+    img.src = event.image || "";
+    img.alt = event.name || "Moon";
+  }
+  if (caption) caption.textContent = event.summary || "";
+  document.querySelectorAll(".orbit-label[data-moon]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.moon === event.id);
+  });
 }
 
 function renderCreatures() {
@@ -36,7 +43,7 @@ function renderCreatures() {
 
   const meta = document.querySelector("#results-meta");
   if (filtered.length === state.data.creatures.length) {
-    meta.textContent = "Hover a card to preview its idle animation, or click to view its full page.";
+    meta.textContent = "Hover a card to preview its idle animation, or click to view its stats and moves.";
   } else {
     meta.textContent = `Showing ${filtered.length} of ${state.data.creatures.length} creatures.`;
   }
@@ -98,7 +105,6 @@ function renderFilters() {
 function openCreature(id) {
   const creature = state.data.creatures.find((entry) => entry.id === id);
   if (!creature) return;
-  state.activeId = id;
 
   const idleSrc = creature.idle || creature.pose || "";
   const poseSrc = creature.pose || creature.idle || "";
@@ -116,24 +122,23 @@ function openCreature(id) {
     ? `<div class="detail-evo"><b>${escapeHtml(creature.evolution.from)}</b><span class="muted">&rarr; ${escapeHtml(creature.evolution.method)}${creature.evolution.requirements.length ? ` (${creature.evolution.requirements.map(escapeHtml).join(", ")})` : ""} &rarr;</span><b>${escapeHtml(creature.name)}</b></div>`
     : "";
 
-  const container = document.querySelector("#view-detail");
+  const container = document.querySelector("#dialog-content");
   container.innerHTML = `
-    <button class="back-button" type="button">&larr; Back to Creatures</button>
-    <div class="detail-hero">
+    <div class="record-head">
       <div>
         <div class="detail-meta">
           <span class="dex-num">${formatDex(creature.dex)}</span>
           <span class="kind-tag">${escapeHtml(creature.kind)}</span>
         </div>
-        <h1>${escapeHtml(creature.name)}</h1>
+        <h2>${escapeHtml(creature.name)}</h2>
         <div class="type-row">${creature.types.map(typePill).join("")}</div>
         <div class="detail-lore">
           ${creature.lore.length ? creature.lore.map((line) => `<p>${escapeHtml(line)}</p>`).join("") : "<p>No dex entry written yet.</p>"}
         </div>
         ${evolution}
       </div>
-      <div class="detail-showcase">
-        <div class="detail-stage">
+      <div class="record-showcase">
+        <div class="record-stage">
           <img id="detail-model-img" src="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} animated idle">
         </div>
         <div class="mode-toggle">
@@ -164,12 +169,12 @@ function openCreature(id) {
 
     <div class="detail-grid">
       <section class="panel-box">
-        <h2>Base Stats</h2>
-        ${hasStats ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${creature.total}</td><td></td></tr></table>` : "<p class=\"view-sub\">Inherits base species stats.</p>"}
+        <h3>Base Stats</h3>
+        ${hasStats ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${creature.total}</td><td></td></tr></table>` : `<p class="empty-state">Inherits base species stats.</p>`}
       </section>
       ${creature.drops.length ? `
         <section class="panel-box">
-          <h2>Drops</h2>
+          <h3>Drops</h3>
           <table class="data-table">
             <thead><tr><th>Item</th><th>Chance / Quantity</th></tr></thead>
             <tbody>${creature.drops.map((drop) => `<tr><td>${escapeHtml(drop.name)}</td><td>${drop.chance ? `${drop.chance}%` : escapeHtml(drop.quantity || "1")}</td></tr>`).join("")}</tbody>
@@ -177,7 +182,7 @@ function openCreature(id) {
         </section>` : ""}
       ${(levelMoves.length || otherMoves.length) ? `
         <section class="panel-box">
-          <h2>Learnset</h2>
+          <h3>Learnset</h3>
           <div class="learnset-wrap">
             <div>
               <table class="data-table">
@@ -195,11 +200,6 @@ function openCreature(id) {
         </section>` : ""}
     </div>`;
 
-  container.querySelector(".back-button").addEventListener("click", () => {
-    state.activeId = null;
-    setView("creatures", "#creatures");
-  });
-
   const detailImg = container.querySelector("#detail-model-img");
   container.querySelectorAll(".mode-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -209,18 +209,20 @@ function openCreature(id) {
     });
   });
 
-  setView("detail", `#creature=${encodeURIComponent(id)}`);
+  const dialog = document.querySelector("#creature-dialog");
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  history.replaceState(null, "", `#creature=${encodeURIComponent(id)}`);
 }
 
 function renderEvents() {
   document.querySelector("#event-grid").innerHTML = state.data.events.map((event) => `
-    <article class="event-card">
-      <div class="event-head">
-        <div class="moon-tile"><img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.name)}"></div>
-        <h3>${escapeHtml(event.name)}</h3>
-      </div>
+    <article class="event-card ${escapeHtml(event.tone || "azure")}">
+      <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.name)}">
+      <p class="eyebrow">Lunar Condition</p>
+      <h3>${escapeHtml(event.name)}</h3>
       <p class="event-summary">${escapeHtml(event.summary)}</p>
-      <p class="event-detail">${escapeHtml(event.detail || "")}</p>
+      <p>${escapeHtml(event.detail || "")}</p>
     </article>`).join("");
 }
 
@@ -241,10 +243,11 @@ async function init() {
   if (!response.ok) throw new Error("Failed to load wiki data.");
   state.data = await response.json();
   document.querySelector("#brand-icon").src = state.data.logo;
-  document.querySelector("#mobile-icon").src = state.data.logo;
+  document.querySelector("#footer-icon").src = state.data.logo;
   document.querySelector("#creature-count").textContent = state.data.creatures.length;
   document.querySelector("#event-count").textContent = state.data.events.length;
   document.querySelector("#item-count").textContent = state.data.items.length;
+  setHeroMoon("blue");
   renderFilters();
   renderCreatures();
   renderEvents();
@@ -252,42 +255,45 @@ async function init() {
 
   if (location.hash.startsWith("#creature=")) {
     openCreature(decodeURIComponent(location.hash.split("=")[1]));
-  } else if (location.hash === "#moons") {
-    setView("moons", "#moons");
-  } else if (location.hash === "#items") {
-    setView("items", "#items");
-  } else {
-    setView("creatures");
   }
 }
 
-document.querySelectorAll(".nav-tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const view = btn.dataset.view;
-    setView(view, `#${view}`);
-  });
-});
-document.querySelectorAll(".brand").forEach((link) => {
-  link.addEventListener("click", (event) => {
-    event.preventDefault();
-    setView("creatures", "#creatures");
-  });
+document.querySelectorAll(".orbit-label[data-moon]").forEach((button) => {
+  button.addEventListener("click", () => setHeroMoon(button.dataset.moon));
 });
 document.querySelector("#search-input").addEventListener("input", (event) => {
   state.query = event.target.value;
   renderCreatures();
 });
+document.querySelector(".search-jump").addEventListener("click", () => {
+  document.querySelector("#creatures").scrollIntoView();
+  document.querySelector("#site-nav").classList.remove("open");
+  document.querySelector(".menu-button").setAttribute("aria-expanded", "false");
+  setTimeout(() => document.querySelector("#search-input").focus(), 350);
+});
 document.querySelector(".menu-button").addEventListener("click", (event) => {
-  const sidebar = document.querySelector("#sidebar");
-  const open = sidebar.classList.toggle("open");
+  const nav = document.querySelector("#site-nav");
+  const open = nav.classList.toggle("open");
   event.currentTarget.setAttribute("aria-expanded", String(open));
 });
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && state.view === "detail") {
-    state.activeId = null;
-    setView("creatures", "#creatures");
+document.querySelectorAll("#site-nav a").forEach((link) => {
+  link.addEventListener("click", () => {
+    document.querySelector("#site-nav").classList.remove("open");
+    document.querySelector(".menu-button").setAttribute("aria-expanded", "false");
+  });
+});
+document.querySelector(".dialog-close").addEventListener("click", () => {
+  document.querySelector("#creature-dialog").close();
+});
+document.querySelector("#creature-dialog").addEventListener("close", () => {
+  if (location.hash.startsWith("#creature=")) {
+    history.replaceState(null, "", "#creatures");
   }
 });
+document.querySelector("#creature-dialog").addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
+
 init().catch((error) => {
   document.querySelector("#creature-grid").innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`;
 });
