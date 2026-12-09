@@ -1,25 +1,17 @@
 const typeColors = {
-  normal: "#9199a1", fire: "#e35d3b", water: "#3f8ae0", electric: "#d4a72c", grass: "#4fa845",
-  ice: "#57b7c2", fighting: "#c23b4a", poison: "#9549b3", ground: "#bd743c", flying: "#7494d4",
-  psychic: "#d9577c", bug: "#82a329", rock: "#a69464", ghost: "#62539e", dragon: "#5458cc",
-  dark: "#564f5e", steel: "#558194", fairy: "#d46eb8"
+  normal: "#6e6865", fire: "#a63e28", water: "#315b8c", electric: "#9e7c24", grass: "#3d7037",
+  ice: "#3e7785", fighting: "#8c2b35", poison: "#6d347d", ground: "#85522d", flying: "#4e6291",
+  psychic: "#993b5a", bug: "#5c7022", rock: "#756544", ghost: "#4b3c75", dragon: "#414394",
+  dark: "#473b47", steel: "#46606e", fairy: "#964a79"
 };
 const statLabels = { hp: "HP", attack: "Attack", defence: "Defense", special_attack: "Sp. Atk", special_defence: "Sp. Def", speed: "Speed" };
 const state = { data: null, query: "", type: "all", kind: "all" };
 
 const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
-const typeBadge = (type) => `<span class="type-badge" style="--type-color:${typeColors[type] ?? "#687285"}">${escapeHtml(type)}</span>`;
+const typeBadge = (type) => `<span class="type-badge" style="--type-color:${typeColors[type] ?? "#543a42"}">${escapeHtml(type)}</span>`;
 const formatDex = (dex) => dex ? `No. ${String(dex).padStart(4, "0")}` : "Form";
-const primaryColor = (creature) => typeColors[creature.types[0]] ?? "#3169c4";
+const primaryColor = (creature) => typeColors[creature.types[0]] ?? "#8f1d2c";
 const statTier = (value) => value < 60 ? "low" : value < 90 ? "mid" : value < 115 ? "good" : "high";
-
-function applyTheme(theme) {
-  const isDark = theme === "dark";
-  document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-  const btn = document.querySelector("#theme-toggle");
-  if (btn) btn.textContent = isDark ? "Light Mode" : "Dark Mode";
-  try { localStorage.setItem("fmm-wiki-theme", isDark ? "dark" : "light"); } catch {}
-}
 
 function renderCreatures() {
   const grid = document.querySelector("#creature-grid");
@@ -77,7 +69,7 @@ function renderFilters() {
   const container = document.querySelector("#type-filters");
   container.innerHTML = ["all", ...types].map((type) => type === "all"
     ? `<button class="filter-chip active" type="button" data-type="all">All Types</button>`
-    : `<button class="filter-chip type-chip" type="button" data-type="${type}" style="--type-color:${typeColors[type] ?? "#687285"}">${type}</button>`
+    : `<button class="filter-chip type-chip" type="button" data-type="${type}" style="--type-color:${typeColors[type] ?? "#543a42"}">${type}</button>`
   ).join("");
   container.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
     state.type = button.dataset.type;
@@ -111,7 +103,7 @@ function openCreature(id) {
     <div class="wiki-entry" style="--type-color:${primaryColor(creature)}">
       <div class="entry-main">
         <section class="wiki-box">
-          <h3>Pokedex Entry</h3>
+          <h3>Dex Entry</h3>
           ${creature.lore.length ? creature.lore.map((line) => `<p class="dex-quote">${escapeHtml(line)}</p>`).join("") : "<p class=\"dex-quote\">No dex entry written yet.</p>"}
         </section>
         ${evolution ? `<section class="wiki-box"><h3>Evolution</h3>${evolution}</section>` : ""}
@@ -209,17 +201,14 @@ function renderArtifacts() {
 }
 
 async function init() {
-  let savedTheme = "light";
-  try { savedTheme = localStorage.getItem("fmm-wiki-theme") || "light"; } catch {}
-  applyTheme(savedTheme);
-
   const response = await fetch("data/fmm.json");
   if (!response.ok) throw new Error("Failed to load wiki data.");
   state.data = await response.json();
   document.querySelector("#brand-icon").src = state.data.logo;
+  document.querySelector("#intro-icon").src = state.data.logo;
   document.querySelector("#footer-icon").src = state.data.logo;
-  const mythBall = state.data.items.find((item) => item.id === "myth_ball");
-  if (mythBall?.image) document.querySelector("#intro-ball").src = mythBall.image;
+  const bloodMoon = state.data.events.find((event) => event.id === "blood");
+  if (bloodMoon?.image) document.querySelector("#intro-moon").src = bloodMoon.image;
   document.querySelector("#creature-count").textContent = state.data.creatures.length;
   document.querySelector("#event-count").textContent = state.data.events.length;
   document.querySelector("#item-count").textContent = state.data.items.length;
@@ -231,10 +220,6 @@ async function init() {
   if (hashId) openCreature(hashId);
 }
 
-document.querySelector("#theme-toggle").addEventListener("click", () => {
-  const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-  applyTheme(cur === "dark" ? "light" : "dark");
-});
 document.querySelector("#search-input").addEventListener("input", (event) => {
   state.query = event.target.value;
   renderCreatures();
