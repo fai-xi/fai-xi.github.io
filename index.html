@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#110d19">
+  <meta name="description" content="The official field guide to Fai's Mythical Monstrosities.">
+  <title>Fai's Mythical Wiki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Fai's Mythical Wiki home">
+      <img id="brand-icon" alt="">
+      <span><b>Fai's Mythical</b><small>Field Wiki</small></span>
+    </a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Primary navigation">
+      <a href="#bestiary">Bestiary</a>
+      <a href="#moons">Lunar events</a>
+      <a href="#artifacts">Artifacts</a>
+      <button class="search-jump" type="button">Search the archive</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="hero-copy">
+        <p class="eyebrow">A Cobblemon field archive</p>
+        <h1>Myths wake when the <em>moon changes.</em></h1>
+        <p class="hero-lede">Track every creature, rite, relic, and lunar disturbance recorded in Fai's Mythical Monstrosities.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#bestiary">Open the bestiary</a>
+          <a class="button ghost" href="#moons">Study lunar events</a>
+        </div>
+        <dl class="archive-counts">
+          <div><dt id="creature-count">—</dt><dd>documented creatures</dd></div>
+          <div><dt>3</dt><dd>lunar conditions</dd></div>
+          <div><dt id="artifact-count">—</dt><dd>key artifacts</dd></div>
+        </dl>
+      </div>
+      <div class="hero-orbit" aria-hidden="true">
+        <div class="orbit-ring ring-one"></div><div class="orbit-ring ring-two"></div>
+        <div class="hero-moon"><img id="hero-moon" alt=""></div>
+        <span class="orbit-label label-one">BLOOD</span><span class="orbit-label label-two">HARVEST</span><span class="orbit-label label-three">BLUE</span>
+      </div>
+    </section>
+
+    <section class="moon-strip" aria-label="Archive notice">
+      <div><span class="pulse"></span>Archive synced from the current mod data</div>
+      <p>Stats, abilities, and field notes reflect the installed FMM records.</p>
+    </section>
+
+    <section id="bestiary" class="section-shell section-block">
+      <div class="section-heading">
+        <div><p class="eyebrow">The field archive</p><h2>Mythical bestiary</h2></div>
+        <p>Search the record, filter by type, then open a specimen file for its complete stat spread and known techniques.</p>
+      </div>
+      <div class="archive-controls">
+        <label class="search-box"><span>Search</span><input id="search-input" type="search" placeholder="Name, type, ability…" autocomplete="off"></label>
+        <div id="type-filters" class="filter-row" aria-label="Filter creatures by type"></div>
+      </div>
+      <div id="creature-grid" class="creature-grid" aria-live="polite"></div>
+      <p id="empty-state" class="empty-state" hidden>No archive entries match that search.</p>
+    </section>
+
+    <section id="moons" class="section-shell section-block">
+      <div class="section-heading moon-heading">
+        <div><p class="eyebrow">World conditions</p><h2>The lunar cycle</h2></div>
+        <p>Each moon reshapes encounters above ground and changes the rules of battle below it.</p>
+      </div>
+      <div id="event-grid" class="event-grid"></div>
+    </section>
+
+    <section id="artifacts" class="section-shell section-block artifacts-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">Relics & offerings</p><h2>Artifacts of the archive</h2></div>
+        <p>Gemstones invoke lunar rites. Other relics unlock encounters, evolutions, and unusual bonds.</p>
+      </div>
+      <div id="artifact-grid" class="artifact-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="creature-dialog" class="creature-dialog">
+    <div class="dialog-frame">
+      <button class="dialog-close" type="button" aria-label="Close creature record">Close</button>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+
+  <footer>
+    <div class="brand footer-brand"><img id="footer-icon" alt=""><span><b>Fai's Mythical Wiki</b><small>A living field archive</small></span></div>
+    <p>Built for Fai's Mythical Monstrosities and Cobblemon.</p>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
