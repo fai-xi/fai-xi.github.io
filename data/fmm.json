@@ -11366,7 +11366,7 @@
       "id": "blood",
       "name": "Blood Moon",
       "tone": "crimson",
-      "summary": "Turns the night sky red and makes wild Pokemon aggressive.",
+      "summary": "Turns the night sky red, makes wild Pokemon aggressive, and spawns Blood Moon minibosses.",
       "detail": "Normal moves hit harder, Dark Pokemon heal each turn, Poison moves hit Steel, and getting a status lowers your highest stat.",
       "image": "assets/moons/red_moon.png"
     },
@@ -11374,7 +11374,7 @@
       "id": "harvest",
       "name": "Harvest Moon",
       "tone": "gold",
-      "summary": "Turns the night sky gold and boosts crop drops.",
+      "summary": "Turns the night sky gold, speeds up crop growth, and drops bonus crops.",
       "detail": "Grass moves hit harder, Bug Pokemon heal each turn, Ground moves hit Flying, and berries get doubled Ripen effects.",
       "image": "assets/moons/harvest_moon.png"
     },
@@ -11382,7 +11382,7 @@
       "id": "blue",
       "name": "Blue Moon",
       "tone": "azure",
-      "summary": "Turns the night sky blue under cold moonlight.",
+      "summary": "Turns the night sky blue, spreads temporary frost on grass, brings aquatic wildlife near shores, and buffs players in water with Dolphin's Grace, Night Vision, Speed, and Conduit Power in rain.",
       "detail": "Ice moves hit harder, Water Pokemon heal each turn, Psychic moves hit Dark, and Speed drops deal damage.",
       "image": "assets/moons/bluemoonsprite.png"
     }
