@@ -88,38 +88,32 @@
         <p>Night moons that swap spawns and battle rules.</p>
       </div>
       <div id="event-grid" class="event-grid"></div>
+      <div class="guide-events">
+        <article class="panel-box guide-card">
+          <h3>Blood Moon Minibosses</h3>
+          <p>Spawn during Blood Moons at 2x size with glowing red eyes, a crimson aura, and a red boss bar. They get 2x battle HP, Resistance, Strength, and Speed buffs, a 5% shiny chance, and drop Bloodstone or Blood Gemstone rewards when defeated.</p>
+        </article>
+        <article class="panel-box guide-card">
+          <h3>Shooting Stars</h3>
+          <p>Rare stars streak across the Overworld night sky and drop Firmanent Shards, or can be triggered manually with <code>/shootingstar</code>.</p>
+        </article>
+        <article class="panel-box guide-card">
+          <h3>Selyn's Blue Moon Rite</h3>
+          <p>Give your Selyn a Blue Gemstone to hold and run <code>/selyn lunar</code> while looking at her to summon a Blue Moon.</p>
+        </article>
+      </div>
     </section>
 
     <section id="commands" class="section-shell section-block">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">Gameplay &amp; Admin</p>
-          <h2>In Game Events &amp; Commands</h2>
+          <p class="eyebrow">Commands</p>
+          <h2>Admin &amp; Player Commands</h2>
         </div>
-        <p>What happens at night and how to run events or spawn bosses with commands.</p>
-      </div>
-
-      <div class="guide-events">
-        <article class="panel-box guide-card">
-          <h3>Blood Moon</h3>
-          <p>Turns the night sky red, triggers wild aggro and Blood Moon minibosses, and changes battles with boosted Normal moves, Dark healing, Poison hitting Steel, and stat drops on statused Pokemon.</p>
-        </article>
-        <article class="panel-box guide-card">
-          <h3>Blue Moon</h3>
-          <p>Can also be called by having Selyn hold a Blue Gemstone and running <code>/selyn lunar</code>. Powers up Ice moves, heals Water types each turn, lets Psychic hit Dark, and damages Pokemon when Speed drops.</p>
-        </article>
-        <article class="panel-box guide-card">
-          <h3>Harvest Moon</h3>
-          <p>Brings golden moonlight across the sky with Harvest Moon night spawns and boosted crop growth while active.</p>
-        </article>
-        <article class="panel-box guide-card">
-          <h3>Shooting Stars</h3>
-          <p>Rare stars streak through the Overworld night sky and drop Firmanent Shards, or you can trigger one manually with <code>/shootingstar</code>.</p>
-        </article>
+        <p>Commands for lunar moons, Blood Moon minibosses, and mod features.</p>
       </div>
 
       <div class="panel-box cmd-box">
-        <h3>Admin &amp; Player Commands</h3>
         <div class="table-wrap">
           <table class="data-table cmd-table">
             <thead>
@@ -129,9 +123,8 @@
               <tr><td><code>/lunar start blood_moon | blue_moon | harvest_moon</code></td><td>Starts that lunar moon right away</td></tr>
               <tr><td><code>/lunar stop</code> / <code>/lunar info</code></td><td>Stops the current moon or shows what is active</td></tr>
               <tr><td><code>/shootingstar</code></td><td>Drops a Firmanent Shard shooting star in the Overworld sky</td></tr>
-              <tr><td><code>/bloodmoon spawn | mark | unmark | list | clear_bars</code></td><td>Spawns or manages Blood Moon minibosses and clears boss bars</td></tr>
+              <tr><td><code>/bloodmoon spawn | mark | unmark | set_title | guard | list | clear_bars</code></td><td>Spawns or manages Blood Moon minibosses and clears boss bars</td></tr>
               <tr><td><code>/bloodmoon config | reload_config | reload_spawns | validate_config</code></td><td>Views, reloads, or checks Blood Moon config and spawn tables</td></tr>
-              <tr><td><code>/fakemonusage info | top captures | export | reset confirm</code></td><td>Views or exports mod Pokemon usage stats</td></tr>
               <tr><td><code>/selyn lunar</code> / <code>/selyn reset_lunar_timer</code></td><td>Has your Selyn call a Blue Moon with a Blue Gemstone, or resets her cooldown</td></tr>
               <tr><td><code>/lootoad satchel</code></td><td>Opens your own Lootoad's satchel</td></tr>
             </tbody>
