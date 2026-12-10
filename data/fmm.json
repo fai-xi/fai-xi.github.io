@@ -11366,24 +11366,24 @@
       "id": "blood",
       "name": "Blood Moon",
       "tone": "crimson",
-      "summary": "The Blood Moon rises. Wild Pokemon grow restless.",
-      "detail": "A sinister lunar force empowers the moves used by Normal-type Pokemon, heals Dark-type Pokemon at the end of each turn, makes Poison-type moves able to hit Steel-type Pokemon, and lowers the highest stat of Pokemon who get a status condition.",
+      "summary": "The Blood Moon rises and wild Pokemon get aggressive.",
+      "detail": "Normal moves hit harder, Dark Pokemon heal each turn, Poison hits Steel, and getting a status lowers your highest stat.",
       "image": "assets/moons/red_moon.png"
     },
     {
       "id": "harvest",
       "name": "Harvest Moon",
       "tone": "gold",
-      "summary": "The Harvest Moon rises. Crops and fields stir.",
-      "detail": "Warm golden moonlight covers the battlefield.",
+      "summary": "The Harvest Moon rises with golden moonlight.",
+      "detail": "Brings Harvest Moon night spawns and boosts crops while the moon is up.",
       "image": "assets/moons/harvest_moon.png"
     },
     {
       "id": "blue",
       "name": "Blue Moon",
       "tone": "azure",
-      "summary": "The Blue Moon rises. Cool light covers the sky.",
-      "detail": "A frigid lunar force empowers the moves used by Ice-type Pokemon, heals Water-type Pokemon at the end of each turn, makes Psychic-type moves able to hit Dark-type Pokemon, and hurts Pokemon who have their Speed stat lowered.",
+      "summary": "The Blue Moon rises under cold sky light.",
+      "detail": "Ice moves hit harder, Water Pokemon heal each turn, Psychic hits Dark, and Speed drops deal damage.",
       "image": "assets/moons/bluemoonsprite.png"
     }
   ]

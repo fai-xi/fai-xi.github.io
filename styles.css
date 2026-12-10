@@ -1063,7 +1063,43 @@ footer {
   .event-grid, .item-grid { grid-template-columns: 1fr; }
   .detail-strip { grid-template-columns: 1fr; }
   .creature-card { padding: 11px; }
+  .guide-events { grid-template-columns: 1fr; }
   footer { flex-direction: column; align-items: flex-start; }
+}
+.guide-events {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.guide-card h3, .cmd-box h3 {
+  margin: 0 0 8px;
+  font: 400 1.2rem Marcellus, serif;
+}
+.guide-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.guide-card code, .cmd-table code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 0.84em;
+  white-space: nowrap;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.cmd-table {
+  width: 100%;
+  min-width: 560px;
+}
+.cmd-table td:first-child {
+  width: 48%;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -43,7 +43,7 @@ function renderCreatures() {
 
   const meta = document.querySelector("#results-meta");
   if (filtered.length === state.data.creatures.length) {
-    meta.textContent = "Hover a card to preview its idle animation, or click to view its stats and moves.";
+    meta.textContent = "Hover a card to see its idle, click for stats and moves.";
   } else {
     meta.textContent = `Showing ${filtered.length} of ${state.data.creatures.length} creatures.`;
   }
@@ -155,11 +155,11 @@ function openCreature(id) {
       </div>
       <div class="strip-cell">
         <span class="label">Height / Weight</span>
-        <b>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "-"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "-"}</b>
+        <b>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "N/A"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "N/A"}</b>
       </div>
       <div class="strip-cell">
         <span class="label">Catch Rate</span>
-        <b>${creature.catchRate ?? "-"}</b>
+        <b>${creature.catchRate ?? "N/A"}</b>
       </div>
       <div class="strip-cell">
         <span class="label">Base Stat Total</span>
