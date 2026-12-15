@@ -884,6 +884,22 @@ code {
   border-color: rgba(255, 255, 255, 0.06);
   color: transparent;
 }
+.code-block {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(10, 7, 16, 0.85);
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--gold-bright);
+}
+.code-block code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
 
 .site-footer {
   border-top: 1px solid var(--border);

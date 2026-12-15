@@ -691,6 +691,38 @@ function renderStructures(root) {
 }
 
 function renderDatapacks(root) {
+  const exampleJson = JSON.stringify([
+    {
+      species: "cobblemon:bloodsplitter",
+      weight: 0.24,
+      minLevel: 48,
+      maxLevel: 56,
+      ability: "facecollector",
+      scale: 1.0,
+      minIntensity: 0.0,
+      condition: null,
+      requiredLunarEvent: "blood_moon",
+      requiredBiomeTags: ["#minecraft:is_forest", "#minecraft:is_overworld"],
+      minY: 60,
+      maxY: 120,
+      requiresOpenSky: true
+    },
+    {
+      species: "cobblemon:ursaluna aspect=bloodmoon",
+      weight: 0.015,
+      minLevel: 84,
+      maxLevel: 88,
+      scale: 1.65,
+      minIntensity: 0.72,
+      condition: "miniboss",
+      minibossTitle: "Ursaluna",
+      requiredBiomeTags: ["#minecraft:is_forest", "#minecraft:is_taiga"],
+      minY: 62,
+      maxY: 130,
+      requiresOpenSky: true
+    }
+  ], null, 2);
+
   root.innerHTML = `
     <div class="celestial-divider"><h2>Datapack Guide: Custom Lunar Spawns</h2></div>
     <article class="manuscript-box">
@@ -698,7 +730,19 @@ function renderDatapacks(root) {
       <p><code>data/faismythicalmonstrosities/blood_moon_spawn_tables/&lt;name&gt;.json</code></p>
       <p class="muted">Each entry supports fields like <code>species</code>, <code>weight</code>, <code>minLevel</code>, <code>maxLevel</code>, <code>requiredLunarEvent</code> (<code>blood_moon</code>, <code>harvest_moon</code>, or <code>blue_moon</code>), <code>condition</code> (set to <code>"miniboss"</code> for 2x minibosses), <code>requiredBiomeTags</code>, <code>minY</code>, <code>maxY</code>, and <code>requiresOpenSky</code>.</p>
       <p class="muted">Use <code>/bloodmoon reload_spawns</code> or <code>/bloodmoon validate_config</code> in game to test edits right away.</p>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px">
+        <h3 style="margin:0">Example Spawn Table</h3>
+        <button class="chip-btn" type="button" id="copy-dp-example">Copy Example</button>
+      </div>
+      <pre class="code-block"><code>${esc(exampleJson)}</code></pre>
     </article>`;
+
+  root.querySelector("#copy-dp-example")?.addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    navigator.clipboard?.writeText(exampleJson);
+    btn.textContent = "Copied!";
+    setTimeout(() => { btn.textContent = "Copy Example"; }, 1600);
+  });
 }
 
 function renderCommands(root) {
@@ -759,7 +803,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215d");
+  const response = await fetch("data/fmm.json?v=20261215e");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   document.getElementById("brand-icon").src = state.data.logo;
