@@ -774,7 +774,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json");
+  const response = await fetch("data/fmm.json?v=20261215");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   document.getElementById("brand-icon").src = state.data.logo;
