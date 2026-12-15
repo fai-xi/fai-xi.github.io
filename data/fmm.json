@@ -21872,7 +21872,7 @@
       "description": "A sky bright shard used in moon altars and gemstones.",
       "lore": "",
       "acquisition": "Dropped in the Overworld when Shooting Stars fall at night.",
-      "usage": "Used in lunar gemstone and celestial artifact crafting.",
+      "usage": "Used to craft lunar gemstones and a few mod items.",
       "related": [],
       "recipe": null,
       "image": "assets/items/firmanent_shard.png"
@@ -21917,7 +21917,7 @@
       "description": "A rare ball made for Pokemon touched by myth.",
       "lore": "",
       "acquisition": "Crafted using mod gemstones and Pokeball components.",
-      "usage": "Specialized catch multiplier ball suited for mythical and lunar encounters.",
+      "usage": "Custom Pokeball made for catching mythical and lunar spawns.",
       "related": [],
       "recipe": {
         "type": "Shaped Crafting",
@@ -21944,7 +21944,7 @@
       "featured": false,
       "description": "Hold or wear it to understand Lootoads.",
       "lore": "A Pokemon holding it earns a bonus coin if it helps win a trainer battle.",
-      "acquisition": "Obtained through swamp exploration and frog line interactions.",
+      "acquisition": "Found in swamps and tied to the Magipole line.",
       "usage": "Mod relic tied to the swampy Magipole evolution line.",
       "related": [
         {
@@ -22722,7 +22722,7 @@
       "id": "moontemple",
       "name": "Selyn's Moon Temple",
       "biomes": "Ocean & Deep Ocean",
-      "summary": "An ancient ocean sanctuary dedicated to lunar rituals. Standing within 96 blocks of a Moon Temple triples the natural roll weight for Hemonawa, Apolluna, and Selyn during their respective lunar nights, and Lunatone spawns here after dark."
+      "summary": "An ocean temple out on the water. Hanging out within 96 blocks of it gives 3x spawn odds for Hemonawa, Apolluna, and Selyn during their moons, and Lunatone spawns around it at night."
     }
   ],
   "guides": [

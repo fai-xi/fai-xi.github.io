@@ -85,9 +85,9 @@ function renderHome(root) {
   root.innerHTML = `
     <section class="hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Cobblemon Mod Encyclopedia</p>
+        <p class="eyebrow">Cobblemon Mod Wiki</p>
         <h1 class="title-gold">Fai's Mythical Monstrosities</h1>
-        <p class="hero-lede">Browse original species, regional forms, lunar night events, custom battle mechanics, recipes, and spawn locations pulled straight from the mod.</p>
+        <p class="hero-lede">Everything in the mod in one spot: fakemon, forms, moon events, moves, items, and where to actually find stuff.</p>
         <div class="hero-actions">
           <a class="button primary" href="#pokedex">Open Pokedex</a>
           <a class="button" href="#moon/${esc(moon.id)}">Explore ${esc(moon.name)}</a>
@@ -122,7 +122,7 @@ function renderHome(root) {
       </div>
     </section>
 
-    <div class="celestial-divider"><h2>Three Moons of the Overworld</h2></div>
+    <div class="celestial-divider"><h2>Lunar Moons</h2></div>
     <section class="moon-trio">
       ${state.data.events.map((ev) => `
         <article class="moon-panel ${esc(ev.id)}">
@@ -178,7 +178,7 @@ function renderPokedex(root) {
   const allTypes = [...new Set(state.data.creatures.flatMap((c) => c.types))].sort();
 
   root.innerHTML = `
-    <div class="celestial-divider"><h2>Celestial Pokedex</h2></div>
+    <div class="celestial-divider"><h2>Pokedex</h2></div>
     <div class="manuscript-box">
       <div class="toolbar">
         <input id="dex-search" class="search-input" type="search" placeholder="Search name, type, ability, biome..." value="${esc(state.dex.query)}">
@@ -774,7 +774,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215");
+  const response = await fetch("data/fmm.json?v=20261215b");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   document.getElementById("brand-icon").src = state.data.logo;
