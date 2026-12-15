@@ -697,11 +697,8 @@ code {
   overflow: hidden;
   display: grid;
   place-items: center;
-  cursor: grab;
-  user-select: none;
   position: relative;
 }
-.viewer-stage:active { cursor: grabbing; }
 .viewer-stage img {
   width: 245px;
   height: 245px;

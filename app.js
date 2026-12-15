@@ -34,8 +34,9 @@ function cardBackground(c) {
 }
 
 function imgTag(src, fallback, alt, attrs = "") {
-  const safeSrc = esc(src || fallback || "");
-  const safeFb = esc(fallback || "");
+  const bust = (s) => (s && s.includes("sacrivlade") && !s.includes("?") ? `${s}?v=20261215d` : s);
+  const safeSrc = esc(bust(src || fallback || ""));
+  const safeFb = esc(bust(fallback || ""));
   return `<img src="${safeSrc}" data-fallback="${safeFb}" alt="${esc(alt)}" ${attrs} onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}">`;
 }
 
@@ -307,14 +308,13 @@ function renderPokemonDetail(root, id) {
         <div class="viewer-card">
           <div class="viewer-stage" id="model-stage" style="background:${cardBackground(c)}">
             ${imgTag(c.idle || c.pose, c.pose, c.name, 'id="detail-preview"')}
-            <span class="viewer-hint">Drag to inspect &bull; Scroll or buttons to zoom</span>
           </div>
           <div class="viewer-controls">
             <button class="chip-btn active" type="button" data-view-mode="idle">Idle Animation</button>
             <button class="chip-btn" type="button" data-view-mode="pose">Static Pose</button>
             <button class="chip-btn" type="button" id="zoom-in">Zoom +</button>
             <button class="chip-btn" type="button" id="zoom-out">Zoom -</button>
-            <button class="chip-btn" type="button" id="reset-cam">Reset Camera</button>
+            <button class="chip-btn" type="button" id="reset-cam">Reset</button>
           </div>
         </div>
 
@@ -431,34 +431,19 @@ function renderPokemonDetail(root, id) {
       </div>
     </div>`;
 
-  // Interactive preview controls (idle/pose + drag tilt + zoom + reset)
   const previewImg = root.querySelector("#detail-preview");
-  const stage = root.querySelector("#model-stage");
-  let rx = 0, ry = 0, zoom = 1, dragging = false, sx = 0, sy = 0;
+  let zoom = 1;
   const applyTransform = () => {
-    if (previewImg) previewImg.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${zoom})`;
+    if (previewImg) previewImg.style.transform = `scale(${zoom})`;
   };
-  stage?.addEventListener("pointerdown", (e) => { dragging = true; sx = e.clientX; sy = e.clientY; stage.setPointerCapture(e.pointerId); });
-  stage?.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    ry = Math.max(-45, Math.min(45, ry + (e.clientX - sx) * 0.4));
-    rx = Math.max(-25, Math.min(25, rx - (e.clientY - sy) * 0.35));
-    sx = e.clientX; sy = e.clientY;
-    applyTransform();
-  });
-  stage?.addEventListener("pointerup", () => { dragging = false; });
-  stage?.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    zoom = Math.max(0.75, Math.min(2.0, zoom + (e.deltaY < 0 ? 0.1 : -0.1)));
-    applyTransform();
-  }, { passive: false });
   root.querySelector("#zoom-in")?.addEventListener("click", () => { zoom = Math.min(2.0, zoom + 0.15); applyTransform(); });
   root.querySelector("#zoom-out")?.addEventListener("click", () => { zoom = Math.max(0.75, zoom - 0.15); applyTransform(); });
-  root.querySelector("#reset-cam")?.addEventListener("click", () => { rx = 0; ry = 0; zoom = 1; applyTransform(); });
+  root.querySelector("#reset-cam")?.addEventListener("click", () => { zoom = 1; applyTransform(); });
   root.querySelectorAll("[data-view-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const m = btn.dataset.viewMode;
-      previewImg.src = m === "pose" ? (c.pose || c.idle) : (c.idle || c.pose);
+      const raw = m === "pose" ? (c.pose || c.idle) : (c.idle || c.pose);
+      previewImg.src = raw && raw.includes("sacrivlade") && !raw.includes("?") ? `${raw}?v=20261215d` : raw;
       root.querySelectorAll("[data-view-mode]").forEach((x) => x.classList.toggle("active", x === btn));
     });
   });
@@ -774,7 +759,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215c");
+  const response = await fetch("data/fmm.json?v=20261215d");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   document.getElementById("brand-icon").src = state.data.logo;
