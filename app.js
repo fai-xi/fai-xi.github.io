@@ -87,7 +87,7 @@ function renderHome(root) {
       <div class="hero-copy">
         <p class="eyebrow">Cobblemon Mod Wiki</p>
         <h1 class="title-gold">Fai's Mythical Monstrosities</h1>
-        <p class="hero-lede">Everything in the mod in one spot: fakemon, forms, moon events, moves, items, and where to actually find stuff.</p>
+        <p class="hero-lede">Everything in the mod in one spot! &lt;3</p>
         <div class="hero-actions">
           <a class="button primary" href="#pokedex">Open Pokedex</a>
           <a class="button" href="#moon/${esc(moon.id)}">Explore ${esc(moon.name)}</a>
@@ -774,7 +774,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215b");
+  const response = await fetch("data/fmm.json?v=20261215c");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   document.getElementById("brand-icon").src = state.data.logo;
