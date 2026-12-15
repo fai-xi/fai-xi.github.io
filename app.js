@@ -340,6 +340,11 @@ function renderPokemonDetail(root, id) {
       <td><span class="stat-track"><i class="stat-fill ${val >= 100 ? "high" : ""}" style="width:${Math.min(100, (val / 160) * 100)}%"></i></span></td>
     </tr>`).join("");
 
+  const has3d = Boolean(c.model3d);
+  const clipBtns = has3d
+    ? c.model3d.clips.map((cl) => `<button class="chip-btn ${cl.id === c.model3d.defaultClip ? "active" : ""}" type="button" data-clip="${esc(cl.id)}">${esc(cl.label)}</button>`).join("")
+    : "";
+
   root.innerHTML = `
     <div class="crumb-bar">
       <div class="crumb-links">
@@ -352,15 +357,17 @@ function renderPokemonDetail(root, id) {
       <div class="detail-hero">
         <div class="viewer-card">
           <div class="viewer-stage" id="model-stage" style="background:${cardBackground(c)}">
-            ${imgTag(c.idle || c.pose, c.pose, c.name, 'id="detail-preview"')}
+            ${imgTag(c.pose || c.idle, c.pose, c.name, 'id="detail-preview"')}
+            ${has3d ? '<span class="viewer-hint">Drag to rotate 360&deg; &bull; Scroll to zoom</span>' : ""}
           </div>
-          <div class="viewer-controls">
-            <button class="chip-btn active" type="button" data-view-mode="idle">Idle Animation</button>
-            <button class="chip-btn" type="button" data-view-mode="pose">Static Pose</button>
-            <button class="chip-btn" type="button" id="zoom-in">Zoom +</button>
-            <button class="chip-btn" type="button" id="zoom-out">Zoom -</button>
-            <button class="chip-btn" type="button" id="reset-cam">Reset</button>
-          </div>
+          ${has3d ? `
+            <div class="viewer-controls">
+              ${c.model3d.shiny ? `<button class="chip-btn active" type="button" data-shiny="0">Normal</button><button class="chip-btn" type="button" data-shiny="1">Shiny</button>` : ""}
+              ${clipBtns}
+              <button class="chip-btn" type="button" id="zoom-in">Zoom +</button>
+              <button class="chip-btn" type="button" id="zoom-out">Zoom -</button>
+              <button class="chip-btn" type="button" id="reset-cam">Reset Camera</button>
+            </div>` : ""}
         </div>
 
         <div>
@@ -476,22 +483,39 @@ function renderPokemonDetail(root, id) {
       </div>
     </div>`;
 
-  const previewImg = root.querySelector("#detail-preview");
-  let zoom = 1;
-  const applyTransform = () => {
-    if (previewImg) previewImg.style.transform = `scale(${zoom})`;
-  };
-  root.querySelector("#zoom-in")?.addEventListener("click", () => { zoom = Math.min(2.0, zoom + 0.15); applyTransform(); });
-  root.querySelector("#zoom-out")?.addEventListener("click", () => { zoom = Math.max(0.75, zoom - 0.15); applyTransform(); });
-  root.querySelector("#reset-cam")?.addEventListener("click", () => { zoom = 1; applyTransform(); });
-  root.querySelectorAll("[data-view-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const m = btn.dataset.viewMode;
-      const raw = m === "pose" ? (c.pose || c.idle) : (c.idle || c.pose);
-      previewImg.src = raw && raw.includes("sacrivlade") && !raw.includes("?") ? `${raw}?v=20261215i` : raw;
-      root.querySelectorAll("[data-view-mode]").forEach((x) => x.classList.toggle("active", x === btn));
-    });
-  });
+  const stage = root.querySelector("#model-stage");
+  if (has3d && stage) {
+    const token = ++viewerLoadToken;
+    import("./viewer3d.js?v=20261216a")
+      .then(({ mountBedrockViewer }) => mountBedrockViewer(stage, c.model3d))
+      .then((viewer) => {
+        if (token !== viewerLoadToken) {
+          viewer.dispose();
+          return;
+        }
+        activeViewer = viewer;
+        const hint = document.createElement("span");
+        hint.className = "viewer-hint";
+        hint.innerHTML = "Drag to rotate 360&deg; &bull; Scroll to zoom";
+        stage.appendChild(hint);
+        root.querySelectorAll("[data-clip]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            viewer.setClip(btn.dataset.clip);
+            root.querySelectorAll("[data-clip]").forEach((x) => x.classList.toggle("active", x === btn));
+          });
+        });
+        root.querySelectorAll("[data-shiny]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            viewer.setShiny(btn.dataset.shiny === "1");
+            root.querySelectorAll("[data-shiny]").forEach((x) => x.classList.toggle("active", x === btn));
+          });
+        });
+        root.querySelector("#zoom-in")?.addEventListener("click", () => viewer.zoomBy(0.22));
+        root.querySelector("#zoom-out")?.addEventListener("click", () => viewer.zoomBy(-0.22));
+        root.querySelector("#reset-cam")?.addEventListener("click", () => viewer.resetCamera());
+      })
+      .catch(() => {});
+  }
   root.querySelectorAll("[data-jump]").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: "smooth" });
@@ -830,8 +854,16 @@ function renderChangelog(root) {
       </article>`).join("")}`;
 }
 
+let activeViewer = null;
+let viewerLoadToken = 0;
+
 function renderRoute() {
   if (!state.data) return;
+  viewerLoadToken++;
+  if (activeViewer) {
+    activeViewer.dispose();
+    activeViewer = null;
+  }
   const root = document.getElementById("app-root");
   const r = getRoute();
   updateActiveNav(r.page);
@@ -857,7 +889,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215i");
+  const response = await fetch("data/fmm.json?v=20261216a");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   buildLinkIndex();

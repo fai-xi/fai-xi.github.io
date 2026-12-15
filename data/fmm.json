@@ -931,7 +931,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/apolluna.png",
-      "idle": "assets/creatures/apolluna_idle.gif"
+      "idle": "assets/creatures/apolluna_idle.gif",
+      "model3d": {
+        "geo": "assets/models/apolluna/model.geo.json",
+        "anim": "assets/models/apolluna/model.anim.json",
+        "texture": "assets/models/apolluna/base.png",
+        "shiny": "assets/models/apolluna/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          }
+        ],
+        "defaultClip": "battle"
+      }
     },
     {
       "id": "bloodsplitter",
@@ -1968,7 +1991,34 @@
       ],
       "spawnNote": "Spawns in forests at low light during Blood Moons (Lv. 48-56, Face Collector), or evolve Ariados at night holding Bloodstone.",
       "pose": "assets/creatures/bloodsplitter.png",
-      "idle": "assets/creatures/bloodsplitter_idle.gif"
+      "idle": "assets/creatures/bloodsplitter_idle.gif",
+      "model3d": {
+        "geo": "assets/models/bloodsplitter/model.geo.json",
+        "anim": "assets/models/bloodsplitter/model.anim.json",
+        "texture": "assets/models/bloodsplitter/base.png",
+        "shiny": "assets/models/bloodsplitter/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "chrysopierce",
@@ -2625,7 +2675,42 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/chrysopierce.png",
-      "idle": "assets/creatures/chrysopierce_idle.gif"
+      "idle": "assets/creatures/chrysopierce_idle.gif",
+      "model3d": {
+        "geo": "assets/models/chrysopierce/model.geo.json",
+        "anim": "assets/models/chrysopierce/model.anim.json",
+        "texture": "assets/models/chrysopierce/base.png",
+        "shiny": "assets/models/chrysopierce/shiny.png",
+        "emissive": "assets/models/chrysopierce/emissive.png",
+        "shinyEmissive": "assets/models/chrysopierce/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "cubboo",
@@ -3567,7 +3652,26 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/cubboo.png",
-      "idle": "assets/creatures/cubboo_idle.gif"
+      "idle": "assets/creatures/cubboo_idle.gif",
+      "model3d": {
+        "geo": "assets/models/cubboo/model.geo.json",
+        "anim": "assets/models/cubboo/model.anim.json",
+        "texture": "assets/models/cubboo/base.png",
+        "shiny": "assets/models/cubboo/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "faylure",
@@ -4582,7 +4686,30 @@
       ],
       "spawnNote": "Also spawns in forests/swamps during Blood Moons (Lv. 56-64, Death Blossom).",
       "pose": "assets/creatures/faylure.png",
-      "idle": "assets/creatures/faylure_idle.gif"
+      "idle": "assets/creatures/faylure_idle.gif",
+      "model3d": {
+        "geo": "assets/models/faylure/model.geo.json",
+        "anim": "assets/models/faylure/model.anim.json",
+        "texture": "assets/models/faylure/base.png",
+        "shiny": "assets/models/faylure/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          }
+        ],
+        "defaultClip": "battle"
+      }
     },
     {
       "id": "guardicaste",
@@ -5404,7 +5531,46 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/guardicaste.png",
-      "idle": "assets/creatures/guardicaste_idle.gif"
+      "idle": "assets/creatures/guardicaste_idle.gif",
+      "model3d": {
+        "geo": "assets/models/guardicaste/model.geo.json",
+        "anim": "assets/models/guardicaste/model.anim.json",
+        "texture": "assets/models/guardicaste/base.png",
+        "shiny": "assets/models/guardicaste/shiny.png",
+        "emissive": "assets/models/guardicaste/emissive.png",
+        "shinyEmissive": "assets/models/guardicaste/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "harpivoir",
@@ -6369,7 +6535,42 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/harpivoir.png",
-      "idle": "assets/creatures/harpivoir_idle.gif"
+      "idle": "assets/creatures/harpivoir_idle.gif",
+      "model3d": {
+        "geo": "assets/models/harpivoir/model.geo.json",
+        "anim": "assets/models/harpivoir/model.anim.json",
+        "texture": "assets/models/harpivoir/base.png",
+        "shiny": "assets/models/harpivoir/shiny.png",
+        "emissive": "assets/models/harpivoir/emissive.png",
+        "shinyEmissive": "assets/models/harpivoir/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "hemonawa",
@@ -7287,7 +7488,46 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/hemonawa.png",
-      "idle": "assets/creatures/hemonawa_idle.gif"
+      "idle": "assets/creatures/hemonawa_idle.gif",
+      "model3d": {
+        "geo": "assets/models/hemonawa/model.geo.json",
+        "anim": "assets/models/hemonawa/model.anim.json",
+        "texture": "assets/models/hemonawa/base.png",
+        "shiny": "assets/models/hemonawa/shiny.png",
+        "emissive": "assets/models/hemonawa/emissive.png",
+        "shinyEmissive": "assets/models/hemonawa/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "battle"
+      }
     },
     {
       "id": "keyling",
@@ -8247,7 +8487,42 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/keyling.png",
-      "idle": "assets/creatures/keyling_idle.gif"
+      "idle": "assets/creatures/keyling_idle.gif",
+      "model3d": {
+        "geo": "assets/models/keyling/model.geo.json",
+        "anim": "assets/models/keyling/model.anim.json",
+        "texture": "assets/models/keyling/base.png",
+        "shiny": "assets/models/keyling/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "lootoad",
@@ -9178,7 +9453,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/lootoad.png",
-      "idle": "assets/creatures/lootoad_idle.gif"
+      "idle": "assets/creatures/lootoad_idle.gif",
+      "model3d": {
+        "geo": "assets/models/lootoad/model.geo.json",
+        "anim": "assets/models/lootoad/model.anim.json",
+        "texture": "assets/models/lootoad/base.png",
+        "shiny": "assets/models/lootoad/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "luminimp",
@@ -9469,7 +9767,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/luminimp.png",
-      "idle": "assets/creatures/luminimp_idle.gif"
+      "idle": "assets/creatures/luminimp_idle.gif",
+      "model3d": {
+        "geo": "assets/models/luminimp/model.geo.json",
+        "anim": "assets/models/luminimp/model.anim.json",
+        "texture": "assets/models/luminimp/base.png",
+        "shiny": "assets/models/luminimp/shiny.png",
+        "emissive": "assets/models/luminimp/emissive.png",
+        "shinyEmissive": "assets/models/luminimp/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "magipole",
@@ -10250,7 +10571,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/magipole.png",
-      "idle": "assets/creatures/magipole_idle.gif"
+      "idle": "assets/creatures/magipole_idle.gif",
+      "model3d": {
+        "geo": "assets/models/magipole/model.geo.json",
+        "anim": "assets/models/magipole/model.anim.json",
+        "texture": "assets/models/magipole/base.png",
+        "shiny": "assets/models/magipole/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "mimishroom",
@@ -11163,7 +11507,42 @@
       ],
       "spawnNote": "Can also spawn leading wild Shroomtail/Mimishroom herds.",
       "pose": "assets/creatures/mimishroom.png",
-      "idle": "assets/creatures/mimishroom_idle.gif"
+      "idle": "assets/creatures/mimishroom_idle.gif",
+      "model3d": {
+        "geo": "assets/models/mimishroom/model.geo.json",
+        "anim": "assets/models/mimishroom/model.anim.json",
+        "texture": "assets/models/mimishroom/base.png",
+        "shiny": "assets/models/mimishroom/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "protocaste",
@@ -11757,7 +12136,42 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/protocaste.png",
-      "idle": "assets/creatures/protocaste_idle.gif"
+      "idle": "assets/creatures/protocaste_idle.gif",
+      "model3d": {
+        "geo": "assets/models/protocaste/model.geo.json",
+        "anim": "assets/models/protocaste/model.anim.json",
+        "texture": "assets/models/protocaste/base.png",
+        "shiny": "assets/models/protocaste/shiny.png",
+        "emissive": "assets/models/protocaste/emissive.png",
+        "shinyEmissive": "assets/models/protocaste/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "sacrivlade",
@@ -12868,7 +13282,46 @@
       "spawns": [],
       "spawnNote": "",
       "pose": "assets/creatures/sacrivlade.png",
-      "idle": "assets/creatures/sacrivlade_idle.gif"
+      "idle": "assets/creatures/sacrivlade_idle.gif",
+      "model3d": {
+        "geo": "assets/models/sacrivlade/model.geo.json",
+        "anim": "assets/models/sacrivlade/model.anim.json",
+        "texture": "assets/models/sacrivlade/base.png",
+        "shiny": null,
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "battle"
+      }
     },
     {
       "id": "scryu",
@@ -13748,7 +14201,34 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/scryu.png",
-      "idle": "assets/creatures/scryu_idle.gif"
+      "idle": "assets/creatures/scryu_idle.gif",
+      "model3d": {
+        "geo": "assets/models/scryu/model.geo.json",
+        "anim": "assets/models/scryu/model.anim.json",
+        "texture": "assets/models/scryu/base.png",
+        "shiny": "assets/models/scryu/shiny.png",
+        "emissive": "assets/models/scryu/emissive.png",
+        "shinyEmissive": "assets/models/scryu/shiny_emissive.png",
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "selyn",
@@ -14688,7 +15168,34 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/selyn.png",
-      "idle": "assets/creatures/selyn_idle.gif"
+      "idle": "assets/creatures/selyn_idle.gif",
+      "model3d": {
+        "geo": "assets/models/selyn/model.geo.json",
+        "anim": "assets/models/selyn/model.anim.json",
+        "texture": "assets/models/selyn/base.png",
+        "shiny": "assets/models/selyn/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "shroomtail",
@@ -15492,7 +15999,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/shroomtail.png",
-      "idle": "assets/creatures/shroomtail_idle.gif"
+      "idle": "assets/creatures/shroomtail_idle.gif",
+      "model3d": {
+        "geo": "assets/models/shroomtail/model.geo.json",
+        "anim": "assets/models/shroomtail/model.anim.json",
+        "texture": "assets/models/shroomtail/base.png",
+        "shiny": "assets/models/shroomtail/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "sughoulette",
@@ -16419,7 +16949,46 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/sughoulette.png",
-      "idle": "assets/creatures/sughoulette_idle.gif"
+      "idle": "assets/creatures/sughoulette_idle.gif",
+      "model3d": {
+        "geo": "assets/models/sughoulette/model.geo.json",
+        "anim": "assets/models/sughoulette/model.anim.json",
+        "texture": "assets/models/sughoulette/base.png",
+        "shiny": "assets/models/sughoulette/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "thaumatoad",
@@ -17397,7 +17966,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/thaumatoad.png",
-      "idle": "assets/creatures/thaumatoad_idle.gif"
+      "idle": "assets/creatures/thaumatoad_idle.gif",
+      "model3d": {
+        "geo": "assets/models/thaumatoad/model.geo.json",
+        "anim": "assets/models/thaumatoad/model.anim.json",
+        "texture": "assets/models/thaumatoad/base.png",
+        "shiny": "assets/models/thaumatoad/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "unown_zodiac",
@@ -17520,7 +18112,30 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/unown_zodiac.png",
-      "idle": "assets/creatures/unown_zodiac_idle.gif"
+      "idle": "assets/creatures/unown_zodiac_idle.gif",
+      "model3d": {
+        "geo": "assets/models/unown_zodiac/model.geo.json",
+        "anim": "assets/models/unown_zodiac/model.anim.json",
+        "texture": "assets/models/unown_zodiac/base.png",
+        "shiny": null,
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "milotic_bloodmoon",
@@ -18318,7 +18933,30 @@
       "spawns": [],
       "spawnNote": "Obtained by using Bloodstone on Milotic at night (requires non-Bloodmoon form).",
       "pose": "assets/creatures/milotic_bloodmoon.png",
-      "idle": "assets/creatures/milotic_bloodmoon_idle.gif"
+      "idle": "assets/creatures/milotic_bloodmoon_idle.gif",
+      "model3d": {
+        "geo": "assets/models/milotic_bloodmoon/model.geo.json",
+        "anim": "assets/models/milotic_bloodmoon/model.anim.json",
+        "texture": "assets/models/milotic_bloodmoon/base.png",
+        "shiny": null,
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "phantump_blossom",
@@ -19043,7 +19681,34 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/phantump_blossom.png",
-      "idle": "assets/creatures/phantump_blossom_idle.gif"
+      "idle": "assets/creatures/phantump_blossom_idle.gif",
+      "model3d": {
+        "geo": "assets/models/phantump_blossom/model.geo.json",
+        "anim": "assets/models/phantump_blossom/model.anim.json",
+        "texture": "assets/models/phantump_blossom/base.png",
+        "shiny": "assets/models/phantump_blossom/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "sableye_bloodmoon",
@@ -20043,7 +20708,30 @@
       "spawns": [],
       "spawnNote": "Obtained by using Bloodstone on Sableye at night (requires non-Bloodmoon form).",
       "pose": "assets/creatures/sableye_bloodmoon.png",
-      "idle": "assets/creatures/sableye_bloodmoon_idle.gif"
+      "idle": "assets/creatures/sableye_bloodmoon_idle.gif",
+      "model3d": {
+        "geo": "assets/models/sableye_bloodmoon/model.geo.json",
+        "anim": "assets/models/sableye_bloodmoon/model.anim.json",
+        "texture": "assets/models/sableye_bloodmoon/base.png",
+        "shiny": null,
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "tinkaton_draconic",
@@ -20765,7 +21453,46 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/tinkaton_draconic.png",
-      "idle": "assets/creatures/tinkaton_draconic_idle.gif"
+      "idle": "assets/creatures/tinkaton_draconic_idle.gif",
+      "model3d": {
+        "geo": "assets/models/tinkaton_draconic/model.geo.json",
+        "anim": "assets/models/tinkaton_draconic/model.anim.json",
+        "texture": "assets/models/tinkaton_draconic/base.png",
+        "shiny": "assets/models/tinkaton_draconic/shiny.png",
+        "emissive": "assets/models/tinkaton_draconic/emissive.png",
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          },
+          {
+            "id": "physical",
+            "label": "Physical"
+          },
+          {
+            "id": "special",
+            "label": "Special"
+          },
+          {
+            "id": "status",
+            "label": "Status"
+          }
+        ],
+        "defaultClip": "idle"
+      }
     },
     {
       "id": "trevenant_blossom",
@@ -21682,7 +22409,34 @@
       ],
       "spawnNote": "",
       "pose": "assets/creatures/trevenant_blossom.png",
-      "idle": "assets/creatures/trevenant_blossom_idle.gif"
+      "idle": "assets/creatures/trevenant_blossom_idle.gif",
+      "model3d": {
+        "geo": "assets/models/trevenant_blossom/model.geo.json",
+        "anim": "assets/models/trevenant_blossom/model.anim.json",
+        "texture": "assets/models/trevenant_blossom/base.png",
+        "shiny": "assets/models/trevenant_blossom/shiny.png",
+        "emissive": null,
+        "shinyEmissive": null,
+        "clips": [
+          {
+            "id": "idle",
+            "label": "Idle"
+          },
+          {
+            "id": "battle",
+            "label": "Battle Idle"
+          },
+          {
+            "id": "walk",
+            "label": "Walk"
+          },
+          {
+            "id": "cry",
+            "label": "Cry"
+          }
+        ],
+        "defaultClip": "battle"
+      }
     }
   ],
   "items": [
