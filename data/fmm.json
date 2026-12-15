@@ -21681,8 +21681,8 @@
       "featured": true,
       "description": "A sentient blade that remembers every oath its wielder forgot.",
       "lore": "It moves before its holder decides to.",
-      "acquisition": "Crafted vertically with a Nether Star, Eye of Ender, and Netherite Sword.",
-      "usage": "Use on Gallade to trigger Sacrivlade's transformation cutscene. Consumes one Oathblade.",
+      "acquisition": "Crafted at a crafting table.",
+      "usage": "Use on Gallade to transform it into Sacrivlade. Consumes one Oathblade.",
       "related": [
         {
           "id": "sacrivlade",
@@ -21697,12 +21697,87 @@
           " S "
         ],
         "key": {
-          "N": "Nether Star",
-          "E": "Ender Eye",
-          "S": "Netherite Sword"
+          "N": {
+            "id": "minecraft:nether_star",
+            "label": "Nether Star",
+            "icon": "assets/ingredients/nether_star.png",
+            "linkId": null
+          },
+          "E": {
+            "id": "minecraft:ender_eye",
+            "label": "Ender Eye",
+            "icon": "assets/ingredients/ender_eye.png",
+            "linkId": null
+          },
+          "S": {
+            "id": "minecraft:netherite_sword",
+            "label": "Netherite Sword",
+            "icon": "assets/ingredients/netherite_sword.png",
+            "linkId": null
+          }
         }
       },
       "image": "assets/items/oathblade.png"
+    },
+    {
+      "id": "stardais_aurelia",
+      "itemId": "faismythicalmonstrosities:stardais_aurelia",
+      "name": "Stardais Altar",
+      "category": "Legendary Relics",
+      "featured": false,
+      "description": "A Stardais altar for calling gentle harvest light.",
+      "lore": "",
+      "acquisition": "Crafted at a crafting table in Aurelia, Luminara, or Nocturna dye variants.",
+      "usage": "Place down and right click at night with a Blood Gemstone, Harvest Gemstone, or Blue Gemstone to summon that lunar moon.",
+      "related": [
+        {
+          "id": "hemonawa",
+          "name": "Hemonawa"
+        },
+        {
+          "id": "apolluna",
+          "name": "Apolluna"
+        },
+        {
+          "id": "selyn",
+          "name": "Selyn"
+        }
+      ],
+      "recipe": {
+        "type": "Shaped Crafting",
+        "pattern": [
+          " Y ",
+          "SMS",
+          " P "
+        ],
+        "key": {
+          "S": {
+            "id": "faismythicalmonstrosities:firmanent_shard",
+            "label": "Firmanent Shard",
+            "icon": "assets/items/firmanent_shard.png",
+            "linkId": "firmanent_shard"
+          },
+          "M": {
+            "id": "cobblemon:moon_stone",
+            "label": "Moon Stone",
+            "icon": "assets/ingredients/moon_stone.png",
+            "linkId": null
+          },
+          "Y": {
+            "id": "minecraft:yellow_dye",
+            "label": "Yellow Dye",
+            "icon": "assets/ingredients/yellow_dye.png",
+            "linkId": null
+          },
+          "P": {
+            "id": "minecraft:purple_dye",
+            "label": "Purple Dye",
+            "icon": "assets/ingredients/purple_dye.png",
+            "linkId": null
+          }
+        }
+      },
+      "image": "assets/items/stardais_aurelia.png"
     },
     {
       "id": "harpy_lyre",
@@ -21712,7 +21787,7 @@
       "featured": false,
       "description": "Plays eerie notes, guides Gardevoir rites, and calls Harpivoir in.",
       "lore": "A handmade lyre strung with Harpivoir feathers.",
-      "acquisition": "Crafted with Harpy Feathers, Gold Ingots, a Note Block, and a Dusk Stone.",
+      "acquisition": "Crafted at a crafting table.",
       "usage": "Use on Gardevoir to transform it into Harpivoir.",
       "related": [
         {
@@ -21728,10 +21803,30 @@
           "FDF"
         ],
         "key": {
-          "F": "Harpy Feather",
-          "G": "Gold Ingot",
-          "N": "Note Block",
-          "D": "Dusk Stone"
+          "F": {
+            "id": "faismythicalmonstrosities:harpy_feather",
+            "label": "Harpy Feather",
+            "icon": "assets/items/harpy_feather.png",
+            "linkId": "harpy_feather"
+          },
+          "G": {
+            "id": "minecraft:gold_ingot",
+            "label": "Gold Ingot",
+            "icon": "assets/ingredients/gold_ingot.png",
+            "linkId": null
+          },
+          "N": {
+            "id": "minecraft:note_block",
+            "label": "Note Block",
+            "icon": "assets/ingredients/note_block.png",
+            "linkId": null
+          },
+          "D": {
+            "id": "cobblemon:dusk_stone",
+            "label": "Dusk Stone",
+            "icon": "assets/ingredients/dusk_stone.png",
+            "linkId": null
+          }
         }
       },
       "image": "assets/items/harpy_lyre.png"
@@ -21744,8 +21839,8 @@
       "featured": false,
       "description": "A moon gem tuned to the Blood Moon.",
       "lore": "",
-      "acquisition": "Dropped by Blood Moon minibosses, Faylure trades (Wither Rose), or crafted from Bloodstone.",
-      "usage": "Right click a Stardais altar at night to summon a Blood Moon. In battle, extends Hemorrhymn Blood Moon duration from 5 to 8 turns and powers up Crimson Decree.",
+      "acquisition": "Crafted at a crafting table, dropped by Blood Moon minibosses, or traded with Faylure.",
+      "usage": "Right click a Stardais Altar at night to summon a Blood Moon. In battle, extends Hemorrhymn Blood Moon duration from 5 to 8 turns and powers up Crimson Decree.",
       "related": [
         {
           "id": "hemonawa",
@@ -21764,10 +21859,30 @@
           "GGG"
         ],
         "key": {
-          "M": "Moon Stone",
-          "D": "Firmanent Shard",
-          "G": "Gold Ingot",
-          "#": "Bloodstone"
+          "M": {
+            "id": "cobblemon:moon_stone",
+            "label": "Moon Stone",
+            "icon": "assets/ingredients/moon_stone.png",
+            "linkId": null
+          },
+          "D": {
+            "id": "faismythicalmonstrosities:firmanent_shard",
+            "label": "Firmanent Shard",
+            "icon": "assets/items/firmanent_shard.png",
+            "linkId": "firmanent_shard"
+          },
+          "G": {
+            "id": "minecraft:gold_ingot",
+            "label": "Gold Ingot",
+            "icon": "assets/ingredients/gold_ingot.png",
+            "linkId": null
+          },
+          "#": {
+            "id": "faismythicalmonstrosities:bloodstone",
+            "label": "Bloodstone",
+            "icon": "assets/items/bloodstone.png",
+            "linkId": "bloodstone"
+          }
         }
       },
       "image": "assets/items/blood_gemstone.png"
@@ -21780,8 +21895,8 @@
       "featured": false,
       "description": "A moon gem tuned to the Harvest Moon.",
       "lore": "",
-      "acquisition": "Crafted using Harvest Moon / Stardais materials.",
-      "usage": "Right click a Stardais altar at night to summon a Harvest Moon. In battle, extends Harvest Glow's Harvest Moon duration from 5 to 8 turns when held by Apolluna.",
+      "acquisition": "Crafted at a crafting table.",
+      "usage": "Right click a Stardais Altar at night to summon a Harvest Moon. In battle, extends Harvest Glow duration from 5 to 8 turns when held by Apolluna.",
       "related": [
         {
           "id": "apolluna",
@@ -21796,10 +21911,30 @@
           "GGG"
         ],
         "key": {
-          "M": "Moon Stone",
-          "S": "Firmanent Shard",
-          "G": "Gold Ingot",
-          "#": "Wheat"
+          "M": {
+            "id": "cobblemon:moon_stone",
+            "label": "Moon Stone",
+            "icon": "assets/ingredients/moon_stone.png",
+            "linkId": null
+          },
+          "S": {
+            "id": "faismythicalmonstrosities:firmanent_shard",
+            "label": "Firmanent Shard",
+            "icon": "assets/items/firmanent_shard.png",
+            "linkId": "firmanent_shard"
+          },
+          "G": {
+            "id": "minecraft:gold_ingot",
+            "label": "Gold Ingot",
+            "icon": "assets/ingredients/gold_ingot.png",
+            "linkId": null
+          },
+          "#": {
+            "id": "minecraft:wheat",
+            "label": "Wheat",
+            "icon": "assets/ingredients/wheat.png",
+            "linkId": null
+          }
         }
       },
       "image": "assets/items/harvest_gemstone.png"
@@ -21812,8 +21947,8 @@
       "featured": false,
       "description": "A moon gem tuned to the Blue Moon.",
       "lore": "",
-      "acquisition": "Crafted with Firmanent Shards and lunar materials.",
-      "usage": "Right click a Stardais altar at night to summon a Blue Moon, or give to Selyn and click the Lunar Activate button in her interaction menu (or run /selyn lunar). In battle, extends Moon Maiden's Edict to 8 turns.",
+      "acquisition": "Crafted at a crafting table.",
+      "usage": "Right click a Stardais Altar at night to summon a Blue Moon, or give to Selyn and click the Lunar Activate button in her interaction menu. In battle, extends Moon Maiden's Edict to 8 turns.",
       "related": [
         {
           "id": "selyn",
@@ -21828,10 +21963,30 @@
           "GGG"
         ],
         "key": {
-          "M": "Moon Stone",
-          "S": "Firmanent Shard",
-          "G": "Gold Ingot",
-          "#": "Prismarine Shard"
+          "M": {
+            "id": "cobblemon:moon_stone",
+            "label": "Moon Stone",
+            "icon": "assets/ingredients/moon_stone.png",
+            "linkId": null
+          },
+          "S": {
+            "id": "faismythicalmonstrosities:firmanent_shard",
+            "label": "Firmanent Shard",
+            "icon": "assets/items/firmanent_shard.png",
+            "linkId": "firmanent_shard"
+          },
+          "G": {
+            "id": "minecraft:gold_ingot",
+            "label": "Gold Ingot",
+            "icon": "assets/ingredients/gold_ingot.png",
+            "linkId": null
+          },
+          "#": {
+            "id": "minecraft:prismarine_shard",
+            "label": "Prismarine Shard",
+            "icon": "assets/ingredients/prismarine_shard.png",
+            "linkId": null
+          }
         }
       },
       "image": "assets/items/blue_gemstone.png"
@@ -21872,7 +22027,7 @@
       "description": "A sky bright shard used in moon altars and gemstones.",
       "lore": "",
       "acquisition": "Dropped in the Overworld when Shooting Stars fall at night.",
-      "usage": "Used to craft lunar gemstones and a few mod items.",
+      "usage": "Used to craft lunar gemstones, the Stardais Altar, and other mod relics.",
       "related": [],
       "recipe": null,
       "image": "assets/items/firmanent_shard.png"
@@ -21885,8 +22040,8 @@
       "featured": false,
       "description": "A light feather dart with a sharp, withering sting.",
       "lore": "A soft plume that carries the hush of high winds.",
-      "acquisition": "Crafted or dropped by feathered encounters.",
-      "usage": "Crafting ingredient for the Harpy Lyre.",
+      "acquisition": "Crafted at a crafting table or dropped by feathered encounters.",
+      "usage": "Used to craft the Harpy Lyre.",
       "related": [
         {
           "id": "harpivoir",
@@ -21901,9 +22056,24 @@
           "FBF"
         ],
         "key": {
-          "F": "Feather",
-          "B": "Black Dye",
-          "D": "Dusk Stone"
+          "F": {
+            "id": "minecraft:feather",
+            "label": "Feather",
+            "icon": "assets/ingredients/feather.png",
+            "linkId": null
+          },
+          "B": {
+            "id": "minecraft:black_dye",
+            "label": "Black Dye",
+            "icon": "assets/ingredients/black_dye.png",
+            "linkId": null
+          },
+          "D": {
+            "id": "cobblemon:dusk_stone",
+            "label": "Dusk Stone",
+            "icon": "assets/ingredients/dusk_stone.png",
+            "linkId": null
+          }
         }
       },
       "image": "assets/items/harpy_feather.png"
@@ -21916,7 +22086,7 @@
       "featured": false,
       "description": "A rare ball made for Pokemon touched by myth.",
       "lore": "",
-      "acquisition": "Crafted using mod gemstones and Pokeball components.",
+      "acquisition": "Crafted at a crafting table.",
       "usage": "Custom Pokeball made for catching mythical and lunar spawns.",
       "related": [],
       "recipe": {
@@ -21927,11 +22097,36 @@
           " b "
         ],
         "key": {
-          "t": "White Apricorn",
-          "l": "Red Apricorn",
-          "c": "Harpy Feather",
-          "r": "Black Apricorn",
-          "b": "Black Apricorn"
+          "t": {
+            "id": "cobblemon:white_apricorn",
+            "label": "White Apricorn",
+            "icon": "assets/ingredients/white_apricorn.png",
+            "linkId": null
+          },
+          "l": {
+            "id": "cobblemon:red_apricorn",
+            "label": "Red Apricorn",
+            "icon": "assets/ingredients/red_apricorn.png",
+            "linkId": null
+          },
+          "c": {
+            "id": "faismythicalmonstrosities:harpy_feather",
+            "label": "Harpy Feather",
+            "icon": "assets/items/harpy_feather.png",
+            "linkId": "harpy_feather"
+          },
+          "r": {
+            "id": "cobblemon:black_apricorn",
+            "label": "Black Apricorn",
+            "icon": "assets/ingredients/black_apricorn.png",
+            "linkId": null
+          },
+          "b": {
+            "id": "cobblemon:black_apricorn",
+            "label": "Black Apricorn",
+            "icon": "assets/ingredients/black_apricorn.png",
+            "linkId": null
+          }
         }
       },
       "image": "assets/items/myth_ball.png"
@@ -21945,7 +22140,7 @@
       "description": "Hold or wear it to understand Lootoads.",
       "lore": "A Pokemon holding it earns a bonus coin if it helps win a trainer battle.",
       "acquisition": "Found in swamps and tied to the Magipole line.",
-      "usage": "Mod relic tied to the swampy Magipole evolution line.",
+      "usage": "Mod relic tied to Thaumatoad and Lootoad.",
       "related": [
         {
           "id": "thaumatoad",
@@ -21968,7 +22163,7 @@
       "summary": "The Blood Moon rises. Wild Pokemon grow restless.",
       "detail": "A sinister lunar force increases damage dealt by Normal-type Pokemon by 25%, heals Dark-type Pokemon at the end of each turn, makes Poison-type moves able to hit Steel-type Pokemon, and lowers the highest stat of Pokemon who get a status condition.",
       "image": "assets/moons/red_moon.png",
-      "howItHappens": "Place a Stardais altar (crafted with 2 Firmanent Shards, a Moon Stone, and 2 dyes) and right click it at night with a Blood Gemstone. Consumes the gemstone, starts the Blood Moon until dawn or the timer runs out, and has a world cooldown afterward. Can also be set in battle by Hemorrhymn or started by admins with /lunar start blood_moon.",
+      "howItHappens": "Place a Stardais Altar and right click it at night with a Blood Gemstone. This consumes the gemstone, starts the Blood Moon until dawn or until its timer ends, and puts the altar on cooldown afterward. Hemorrhymn also sets Blood Moon weather in battle, and admins can start one with /lunar start blood_moon.",
       "overworldEffects": [
         "Turns the night sky deep crimson and triggers wild Pokemon aggression.",
         "Spawns Blood Moon Minibosses at 2x scale with red boss bars, glowing eyes, 2x battle HP, Resistance, Strength, Speed, and a 5% shiny chance.",
@@ -22004,7 +22199,7 @@
       "summary": "The Harvest Moon rises. Crops and fields stir.",
       "detail": "A warm lunar force increases the damage of Grass-type moves by 25%, heals Bug-type Pokemon at the end of each turn, lets Ground-type moves hit Flying-type Pokemon, doubles the effects of Berries, and guarantees Harvest restores consumed Berries.",
       "image": "assets/moons/harvest_moon.png",
-      "howItHappens": "Place a Stardais altar (crafted with 2 Firmanent Shards, a Moon Stone, and 2 dyes) and right click it at night with a Harvest Gemstone. Consumes the gemstone, starts the Harvest Moon until dawn or the timer runs out, and has a world cooldown afterward. Can also be set in battle by Harvest Glow or started by admins with /lunar start harvest_moon.",
+      "howItHappens": "Place a Stardais Altar and right click it at night with a Harvest Gemstone. This consumes the gemstone, starts the Harvest Moon until dawn or until its timer ends, and puts the altar on cooldown afterward. Harvest Glow also sets Harvest Moon weather in battle, and admins can start one with /lunar start harvest_moon.",
       "overworldEffects": [
         "Covers the night sky in warm amber and golden moonlight.",
         "Hydrates nearby farmland blocks automatically and boosts crop growth ticks around players.",
@@ -22039,7 +22234,7 @@
       "summary": "The Blue Moon rises. Cool light covers the sky.",
       "detail": "A frigid lunar force increases the damage of Ice-type moves by 25%, heals Water-type Pokemon at the end of each turn, makes Psychic-type moves able to hit Dark-type Pokemon, and hurts Pokemon who have their Speed stat lowered.",
       "image": "assets/moons/bluemoonsprite.png",
-      "howItHappens": "Place a Stardais altar and right click it at night with a Blue Gemstone, or give your Selyn a Blue Gemstone to hold, Shift + Right Click her, and press the lunar activate icon in the Cobblemon menu (also works with /selyn lunar or /lunar start blue_moon). In battle, Moon Maiden's Edict sets Blue Moon weather.",
+      "howItHappens": "Place a Stardais Altar and right click it at night with a Blue Gemstone, or give your Selyn a Blue Gemstone to hold, Shift + Right Click her, and press the lunar activate icon in the Cobblemon menu (also works with /selyn lunar or /lunar start blue_moon). In battle, Moon Maiden's Edict sets Blue Moon weather.",
       "overworldEffects": [
         "Washes the Overworld night sky in cool silver and blue light with shimmering particles.",
         "Grants players mild Speed boosts and helps water Pokemon/mobs breathe on land.",
@@ -22729,12 +22924,12 @@
     {
       "id": "summoning",
       "title": "Summoning Lunar Events",
-      "body": "Lunar moons do not happen randomly. Craft a Stardais altar (2 Firmanent Shards, 1 Moon Stone, and 2 dyes in Aurelia, Luminara, or Nocturna styles) and right click it at night with a Blood, Harvest, or Blue Gemstone to start that moon. For Blue Moon, you can also give Selyn a Blue Gemstone, Shift + Right Click her, and click the lunar icon in the Cobblemon menu."
+      "body": "Lunar moons do not happen randomly. Craft a Stardais Altar and right click it at night with a Blood Gemstone, Harvest Gemstone, or Blue Gemstone to start that moon. For Blue Moon, you can also give Selyn a Blue Gemstone, Shift + Right Click her, and click the lunar icon in the Cobblemon menu."
     },
     {
       "id": "transformations",
       "title": "Special Transformations",
-      "body": "Harpivoir, Sacrivlade, Milotic Bloodmoon, and Sableye Bloodmoon are obtained via direct item interactions rather than leveling. Craft the Oathblade (Nether Star + Eye of Ender + Netherite Sword vertically) and use it on Gallade for Sacrivlade, or use Harpy Lyre on Gardevoir for Harpivoir. Use Bloodstone at night on Milotic or Sableye for their Bloodmoon forms."
+      "body": "Harpivoir, Sacrivlade, Milotic Bloodmoon, and Sableye Bloodmoon are obtained via direct item interactions rather than leveling. Use an Oathblade on Gallade for Sacrivlade, or use Harpy Lyre on Gardevoir for Harpivoir. Use Bloodstone at night on Milotic or Sableye for their Bloodmoon forms."
     },
     {
       "id": "quirks",

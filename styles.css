@@ -868,21 +868,42 @@ code {
   gap: 6px;
 }
 .recipe-slot {
-  height: 62px;
+  height: 72px;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: rgba(12, 9, 18, 0.78);
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   text-align: center;
-  font-size: 0.7rem;
-  line-height: 1.2;
+  font-size: 0.65rem;
+  line-height: 1.1;
   color: var(--gold-bright);
+  overflow: hidden;
 }
+.recipe-slot img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.recipe-slot.clickable { cursor: pointer; }
+.recipe-slot.clickable:hover { border-color: var(--gold); background: rgba(217, 182, 114, 0.12); }
 .recipe-slot.empty {
   border-color: rgba(255, 255, 255, 0.06);
   color: transparent;
+}
+.wiki-link {
+  color: var(--gold-bright);
+  border-bottom: 1px dotted rgba(217, 182, 114, 0.52);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.wiki-link:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
 }
 .code-block {
   margin: 0;

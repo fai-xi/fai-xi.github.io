@@ -16,6 +16,50 @@ const state = {
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
 const typePill = (t) => `<span class="type-pill" style="--tcol:${typeColors[t] ?? "#8c72c7"}"><i class="type-icon"></i>${esc(t)}</span>`;
 
+let linkRegex = null;
+const linkTargetMap = new Map();
+function buildLinkIndex() {
+  linkTargetMap.clear();
+  const addTerm = (label, href) => {
+    if (!label) return;
+    linkTargetMap.set(label.toLowerCase(), href);
+  };
+  for (const c of state.data.creatures) addTerm(c.name, `#pokemon/${c.id}`);
+  for (const it of state.data.items) {
+    addTerm(it.name, `#item/${it.id}`);
+    addTerm(`${it.name}s`, `#item/${it.id}`);
+  }
+  addTerm("Stardais altar", "#item/stardais_aurelia");
+  addTerm("Stardais", "#item/stardais_aurelia");
+  addTerm("Bloodstone", "#item/bloodstone");
+  addTerm("Bloodstones", "#item/bloodstone");
+  addTerm("Firmanent Shards", "#item/firmanent_shard");
+  addTerm("Harpy Feathers", "#item/harpy_feather");
+  addTerm("Blood Gemstones", "#item/blood_gemstone");
+  addTerm("Harvest Gemstones", "#item/harvest_gemstone");
+  addTerm("Blue Gemstones", "#item/blue_gemstone");
+  addTerm("Blood Moons", "#moon/blood");
+  addTerm("Blood Moon", "#moon/blood");
+  addTerm("Harvest Moons", "#moon/harvest");
+  addTerm("Harvest Moon", "#moon/harvest");
+  addTerm("Blue Moons", "#moon/blue");
+  addTerm("Blue Moon", "#moon/blue");
+  addTerm("Moon Temple", "#structures");
+  const sorted = [...linkTargetMap.keys()].sort((a, b) => b.length - a.length);
+  const pattern = sorted.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  linkRegex = pattern ? new RegExp(`\\b(${pattern})\\b`, "gi") : null;
+}
+
+function linkify(text = "", excludeHref = "") {
+  const safe = esc(text);
+  if (!linkRegex) return safe;
+  return safe.replace(linkRegex, (match) => {
+    const href = linkTargetMap.get(match.toLowerCase());
+    if (!href || href === excludeHref) return match;
+    return `<a class="wiki-link" href="${esc(href)}">${match}</a>`;
+  });
+}
+
 function cardBackground(c) {
   if (c.id === "hemonawa" || c.id.includes("bloodmoon") || c.id === "bloodsplitter" || c.id === "faylure") {
     return "radial-gradient(circle at 50% 48%, rgba(165, 38, 66, 0.28), rgba(20, 10, 15, 0.92) 72%)";
@@ -118,7 +162,7 @@ function renderHome(root) {
           <a href="#pokemon/${esc(guardian.id)}">${imgTag(guardian.idle || guardian.pose, guardian.pose, guardian.name)}</a>
           <h3><a href="#pokemon/${esc(guardian.id)}">${esc(guardian.name)}</a></h3>
           <div class="type-row">${guardian.types.map(typePill).join("")}</div>
-          <p>${esc(moon.summary)}</p>
+          <p>${linkify(moon.summary, `#moon/${moon.id}`)}</p>
         </div>
       </div>
     </section>
@@ -134,7 +178,7 @@ function renderHome(root) {
               <h3>${esc(ev.name)}</h3>
             </div>
           </div>
-          <p class="muted">${esc(ev.detail)}</p>
+          <p class="muted">${linkify(ev.detail, `#moon/${ev.id}`)}</p>
           <div><a class="button" href="#moon/${esc(ev.id)}">Read ${esc(ev.name)} Guide</a></div>
         </article>`).join("")}
     </section>
@@ -149,8 +193,8 @@ function renderHome(root) {
           <div>
             <h3><a href="#pokemon/${esc(featured.id)}" class="title-gold">${esc(featured.name)}</a></h3>
             <div class="type-row" style="margin:8px 0">${featured.types.map(typePill).join("")}</div>
-            <p class="muted">${esc(featured.lore[0] || "")}</p>
-            <p class="muted" style="font-size:0.84rem">Use an Oathblade on Gallade to unlock Sacrivlade. Crafts vertically with a Nether Star, Eye of Ender, and Netherite Sword.</p>
+            <p class="muted">${linkify(featured.lore[0] || "", `#pokemon/${featured.id}`)}</p>
+            <p class="muted" style="font-size:0.84rem">${linkify("Use an Oathblade on Gallade to unlock Sacrivlade.", `#pokemon/${featured.id}`)}</p>
             <a class="button primary" href="#pokemon/${esc(featured.id)}">View Full Entry</a>
           </div>
         </div>
@@ -160,7 +204,7 @@ function renderHome(root) {
         <p class="eyebrow">Latest Update (${esc(latest.version)})</p>
         <h3>${esc(latest.date)}</h3>
         <ul class="update-list">
-          ${latest.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+          ${latest.highlights.map((h) => `<li>${linkify(h)}</li>`).join("")}
         </ul>
         <div style="margin-top:14px"><a class="button" href="#changelog">Full Changelog</a></div>
       </section>
@@ -322,7 +366,7 @@ function renderPokemonDetail(root, id) {
           <p class="eyebrow">${c.dex ? `No. ${String(c.dex).padStart(4, "0")}` : "Regional / Variant Form"} &bull; ${esc(c.category)}</p>
           <h1 class="title-gold" style="font-size:2.3rem">${esc(c.name)}</h1>
           <div class="type-row" style="margin:10px 0 14px">${c.types.map(typePill).join("")}</div>
-          ${c.lore.map((p) => `<p>${esc(p)}</p>`).join("") || `<p class="muted">No Pokedex text recorded yet.</p>`}
+          ${c.lore.map((p) => `<p>${linkify(p, `#pokemon/${c.id}`)}</p>`).join("") || `<p class="muted">No Pokedex text recorded yet.</p>`}
           <div class="info-facts">
             <div class="fact-cell"><span>Abilities</span><b>${c.abilities.map((a) => `${esc(a.name)}${a.hidden ? " (Hidden)" : ""}`).join(", ") || "Base species"}</b></div>
             <div class="fact-cell"><span>Base Stat Total</span><b>${c.total || "Base species"}</b></div>
@@ -362,7 +406,7 @@ function renderPokemonDetail(root, id) {
 
         <section id="sec-spawns">
           <h3>Where to Find</h3>
-          ${c.spawnNote ? `<p class="muted">${esc(c.spawnNote)}</p>` : ""}
+          ${c.spawnNote ? `<p class="muted">${linkify(c.spawnNote, `#pokemon/${c.id}`)}</p>` : ""}
           ${c.spawns.length ? `
             <div style="overflow-x:auto">
               <table class="data-table">
@@ -467,8 +511,8 @@ function renderMoonsIndex(root) {
               <img src="${esc(ev.image)}" alt="${esc(ev.name)}">
               <div><p class="eyebrow">Lunar Condition</p><h3>${esc(ev.name)}</h3></div>
             </div>
-            <p>${esc(ev.summary)}</p>
-            <p class="muted" style="font-size:0.86rem">${esc(ev.detail)}</p>
+            <p>${linkify(ev.summary, `#moon/${ev.id}`)}</p>
+            <p class="muted" style="font-size:0.86rem">${linkify(ev.detail, `#moon/${ev.id}`)}</p>
             ${leg ? `<div class="evo-node" style="margin-top:auto"><a href="#pokemon/${esc(leg.id)}" style="display:flex;align-items:center;gap:10px">${imgTag(leg.pose, leg.pose, leg.name)}<span><b>${esc(leg.name)}</b><br><small class="muted">${esc(ev.legendary.levels)}</small></span></a></div>` : ""}
             <a class="button primary" href="#moon/${esc(ev.id)}">Open ${esc(ev.name)} Page</a>
           </article>`;
@@ -479,11 +523,11 @@ function renderMoonsIndex(root) {
     <div class="two-col">
       <article class="manuscript-box">
         <h3>Blood Moon Minibosses</h3>
-        <p class="muted">Minibosses spawn during intense Blood Moons at 2x scale with glowing red eyes and boss bars. They fight with 2x battle HP, Resistance, Strength, Speed, and a 5% shiny chance, dropping Bloodstone or Blood Gemstones when beaten.</p>
+        <p class="muted">${linkify("Minibosses spawn during intense Blood Moons at 2x scale with glowing red eyes and boss bars. They fight with 2x battle HP, Resistance, Strength, Speed, and a 5% shiny chance, dropping Bloodstone or Blood Gemstones when beaten.")}</p>
       </article>
       <article class="manuscript-box">
         <h3>Shooting Stars</h3>
-        <p class="muted">Rare shooting stars cross the Overworld night sky and leave Firmanent Shards where they land. Admins can also trigger one with <code>/shootingstar</code>.</p>
+        <p class="muted">${linkify("Rare shooting stars cross the Overworld night sky and leave Firmanent Shards where they land.")} Admins can also trigger one with <code>/shootingstar</code>.</p>
       </article>
     </div>`;
 }
@@ -512,13 +556,13 @@ function renderMoonDetail(root, id) {
       <div class="two-col" style="margin-top:18px">
         <div class="manuscript-box">
           <h3>How It Occurs &amp; Summoning</h3>
-          <p class="muted">${esc(ev.howItHappens)}</p>
+          <p class="muted">${linkify(ev.howItHappens, `#moon/${ev.id}`)}</p>
           <h3 style="margin-top:16px">Overworld Effects</h3>
-          <ul class="update-list">${ev.overworldEffects.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <ul class="update-list">${ev.overworldEffects.map((x) => `<li>${linkify(x, `#moon/${ev.id}`)}</li>`).join("")}</ul>
         </div>
         <div class="manuscript-box">
           <h3>Exact Battle Mechanics</h3>
-          <ul class="update-list">${ev.battleRules.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <ul class="update-list">${ev.battleRules.map((x) => `<li>${linkify(x, `#moon/${ev.id}`)}</li>`).join("")}</ul>
         </div>
       </div>
 
@@ -596,8 +640,8 @@ function renderItems(root) {
       <div>
         <p class="eyebrow">${esc(featured.category)}</p>
         <h2 class="title-gold">${esc(featured.name)}</h2>
-        <p class="muted">${esc(featured.description || featured.usage)}</p>
-        <p style="font-size:0.86rem;margin:6px 0 0">${esc(featured.acquisition)}</p>
+        <p class="muted">${linkify(featured.description || featured.usage, `#item/${featured.id}`)}</p>
+        <p style="font-size:0.86rem;margin:6px 0 0">${linkify(featured.acquisition, `#item/${featured.id}`)}</p>
       </div>
       <a class="button primary" href="#item/${esc(featured.id)}">Inspect Relic &amp; Recipe</a>
     </div>
@@ -626,18 +670,27 @@ function renderItemDetail(root, id) {
     return;
   }
 
+  const renderSlot = (entry) => {
+    if (!entry) return `<div class="recipe-slot empty">.</div>`;
+    const iconHtml = entry.icon ? `<img src="${esc(entry.icon)}" alt="${esc(entry.label)}">` : "";
+    const inner = `${iconHtml}<span>${esc(entry.label)}</span>`;
+    if (entry.linkId) {
+      return `<a class="recipe-slot clickable" href="#item/${esc(entry.linkId)}" title="${esc(entry.label)}">${inner}</a>`;
+    }
+    return `<div class="recipe-slot" title="${esc(entry.label)}">${inner}</div>`;
+  };
+
   let recipeHtml = `<p class="muted">Obtained via drops, world finds, or NPC/Pokemon interactions.</p>`;
   if (it.recipe?.type === "Shaped Crafting") {
     const rows = it.recipe.pattern.slice(0, 3);
     while (rows.length < 3) rows.push("   ");
     const slots = rows.flatMap((row) => [0, 1, 2].map((col) => {
       const ch = row[col] ?? " ";
-      const label = ch === " " ? "" : (it.recipe.key[ch] ?? ch);
-      return `<div class="recipe-slot ${label ? "" : "empty"}">${esc(label || ".")}</div>`;
+      return renderSlot(ch === " " ? null : it.recipe.key[ch]);
     }));
     recipeHtml = `<div class="recipe-grid">${slots.join("")}</div>`;
   } else if (it.recipe?.type === "Shapeless Crafting") {
-    recipeHtml = `<p>Shapeless: ${it.recipe.ingredients.map((x) => `<code>${esc(x)}</code>`).join(" + ")}</p>`;
+    recipeHtml = `<div class="evo-chain">${it.recipe.ingredients.map(renderSlot).join("")}</div>`;
   }
 
   root.innerHTML = `
@@ -649,16 +702,16 @@ function renderItemDetail(root, id) {
           <p class="eyebrow">${esc(it.category)}</p>
           <h1 class="title-gold">${esc(it.name)}</h1>
           <p style="margin:6px 0"><code>${esc(it.itemId)}</code></p>
-          <p>${esc(it.description || "")}</p>
-          ${it.lore ? `<p class="muted">${esc(it.lore)}</p>` : ""}
+          <p>${linkify(it.description || "", `#item/${it.id}`)}</p>
+          ${it.lore ? `<p class="muted">${linkify(it.lore, `#item/${it.id}`)}</p>` : ""}
         </div>
       </div>
 
       <div class="two-col" style="margin-top:20px">
         <div>
           <h3>Acquisition &amp; Usage</h3>
-          <p><b>How to get it:</b> <span class="muted">${esc(it.acquisition)}</span></p>
-          <p><b>What it does:</b> <span class="muted">${esc(it.usage)}</span></p>
+          <p><b>How to get it:</b> <span class="muted">${linkify(it.acquisition, `#item/${it.id}`)}</span></p>
+          <p><b>What it does:</b> <span class="muted">${linkify(it.usage, `#item/${it.id}`)}</span></p>
           ${it.related.length ? `<h4>Related Pokemon</h4><div class="evo-chain">${it.related.map((r) => `<a class="evo-node" href="#pokemon/${esc(r.id)}"><b>${esc(r.name)}</b></a>`).join("")}</div>` : ""}
         </div>
         <div>
@@ -673,7 +726,7 @@ function renderGuides(root) {
   root.innerHTML = `
     <div class="celestial-divider"><h2>Gameplay Guides</h2></div>
     <div class="detail-sections">
-      ${state.data.guides.map((g) => `<article class="manuscript-box"><h3>${esc(g.title)}</h3><p class="muted">${esc(g.body)}</p></article>`).join("")}
+      ${state.data.guides.map((g) => `<article class="manuscript-box"><h3>${esc(g.title)}</h3><p class="muted">${linkify(g.body)}</p></article>`).join("")}
     </div>`;
 }
 
@@ -685,7 +738,7 @@ function renderStructures(root) {
         <article class="manuscript-box">
           <p class="eyebrow">${esc(s.biomes)}</p>
           <h3>${esc(s.name)}</h3>
-          <p class="muted">${esc(s.summary)}</p>
+          <p class="muted">${linkify(s.summary, "#structures")}</p>
         </article>`).join("")}
     </div>`;
 }
@@ -772,7 +825,7 @@ function renderChangelog(root) {
       <article class="manuscript-box" style="margin-bottom:16px">
         <p class="eyebrow">${esc(rel.date)}</p>
         <h3>${esc(rel.version)}</h3>
-        <ul class="update-list">${rel.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+        <ul class="update-list">${rel.highlights.map((h) => `<li>${linkify(h)}</li>`).join("")}</ul>
       </article>`).join("")}`;
 }
 
@@ -803,9 +856,10 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215g");
+  const response = await fetch("data/fmm.json?v=20261215h");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
+  buildLinkIndex();
   document.getElementById("brand-icon").src = state.data.logo;
   document.getElementById("footer-icon").src = state.data.logo;
   document.getElementById("footer-version").textContent = `Cobblemon Mod Wiki (${state.data.version})`;
