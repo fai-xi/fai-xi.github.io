@@ -4490,7 +4490,15 @@
           "quantity": "2-2"
         }
       ],
-      "evolution": null,
+      "evolution": {
+        "fromId": "phantump_blossom",
+        "from": "Phantump Blossom",
+        "method": "Level Up",
+        "requirements": [
+          "Hold Bloodstone",
+          "Night"
+        ]
+      },
       "spawns": [
         {
           "id": "faylure-byg-cherry-blossom-night",
@@ -21585,7 +21593,12 @@
           "quantity": null
         }
       ],
-      "evolution": null,
+      "evolution": {
+        "fromId": "phantump_blossom",
+        "from": "Phantump Blossom",
+        "method": "Trade",
+        "requirements": []
+      },
       "spawns": [
         {
           "id": "trevenant-blossom-byg-cherry-blossom-night",
@@ -22928,8 +22941,8 @@
     },
     {
       "id": "transformations",
-      "title": "Special Transformations",
-      "body": "Harpivoir, Sacrivlade, Milotic Bloodmoon, and Sableye Bloodmoon are obtained via direct item interactions rather than leveling. Use an Oathblade on Gallade for Sacrivlade, or use Harpy Lyre on Gardevoir for Harpivoir. Use Bloodstone at night on Milotic or Sableye for their Bloodmoon forms."
+      "title": "Special Forms & Transformations",
+      "body": "Use an Oathblade on Gallade for Sacrivlade, or Harpy Lyre on Gardevoir for Harpivoir. Use Bloodstone at night on Milotic or Sableye for Milotic Bloodmoon and Sableye Bloodmoon. Phantump Blossom spawns in Cherry Grove biomes at night, and evolves into Trevenant Blossom by trading (or spawns rarely there) or into Faylure by leveling up at night while holding Bloodstone. Tinkaton Draconic spawns rarely high up on mountain peaks (Y 120+) and tall stony cliffs (Y 90+), and Unown Libra spawns in The End or ultra rarely in the Overworld at night."
     },
     {
       "id": "quirks",
