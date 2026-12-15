@@ -21745,7 +21745,7 @@
       "description": "A moon gem tuned to the Blood Moon.",
       "lore": "",
       "acquisition": "Dropped by Blood Moon minibosses, Faylure trades (Wither Rose), or crafted from Bloodstone.",
-      "usage": "Extends Hemorrhymn Blood Moon duration from 5 to 8 turns and powers up Crimson Decree.",
+      "usage": "Right click a Stardais altar at night to summon a Blood Moon. In battle, extends Hemorrhymn Blood Moon duration from 5 to 8 turns and powers up Crimson Decree.",
       "related": [
         {
           "id": "hemonawa",
@@ -21781,7 +21781,7 @@
       "description": "A moon gem tuned to the Harvest Moon.",
       "lore": "",
       "acquisition": "Crafted using Harvest Moon / Stardais materials.",
-      "usage": "Extends Harvest Glow's Harvest Moon duration from 5 to 8 turns when held by Apolluna.",
+      "usage": "Right click a Stardais altar at night to summon a Harvest Moon. In battle, extends Harvest Glow's Harvest Moon duration from 5 to 8 turns when held by Apolluna.",
       "related": [
         {
           "id": "apolluna",
@@ -21813,7 +21813,7 @@
       "description": "A moon gem tuned to the Blue Moon.",
       "lore": "",
       "acquisition": "Crafted with Firmanent Shards and lunar materials.",
-      "usage": "Give to Selyn and click the Lunar Activate button in her interaction menu (or run /selyn lunar) to call a Blue Moon. Also extends Moon Maiden's Edict to 8 turns.",
+      "usage": "Right click a Stardais altar at night to summon a Blue Moon, or give to Selyn and click the Lunar Activate button in her interaction menu (or run /selyn lunar). In battle, extends Moon Maiden's Edict to 8 turns.",
       "related": [
         {
           "id": "selyn",
@@ -21968,7 +21968,7 @@
       "summary": "The Blood Moon rises. Wild Pokemon grow restless.",
       "detail": "A sinister lunar force increases damage dealt by Normal-type Pokemon by 25%, heals Dark-type Pokemon at the end of each turn, makes Poison-type moves able to hit Steel-type Pokemon, and lowers the highest stat of Pokemon who get a status condition.",
       "image": "assets/moons/red_moon.png",
-      "howItHappens": "Occurs naturally at night on rare rolls, triggered by Hemorrhymn in battle, or started by admins with /lunar start blood_moon.",
+      "howItHappens": "Place a Stardais altar (crafted with 2 Firmanent Shards, a Moon Stone, and 2 dyes) and right click it at night with a Blood Gemstone. Consumes the gemstone, starts the Blood Moon until dawn or the timer runs out, and has a world cooldown afterward. Can also be set in battle by Hemorrhymn or started by admins with /lunar start blood_moon.",
       "overworldEffects": [
         "Turns the night sky deep crimson and triggers wild Pokemon aggression.",
         "Spawns Blood Moon Minibosses at 2x scale with red boss bars, glowing eyes, 2x battle HP, Resistance, Strength, Speed, and a 5% shiny chance.",
@@ -22004,7 +22004,7 @@
       "summary": "The Harvest Moon rises. Crops and fields stir.",
       "detail": "A warm lunar force increases the damage of Grass-type moves by 25%, heals Bug-type Pokemon at the end of each turn, lets Ground-type moves hit Flying-type Pokemon, doubles the effects of Berries, and guarantees Harvest restores consumed Berries.",
       "image": "assets/moons/harvest_moon.png",
-      "howItHappens": "Occurs naturally on rare Overworld nights, triggered by Harvest Glow in battle, or started with /lunar start harvest_moon.",
+      "howItHappens": "Place a Stardais altar (crafted with 2 Firmanent Shards, a Moon Stone, and 2 dyes) and right click it at night with a Harvest Gemstone. Consumes the gemstone, starts the Harvest Moon until dawn or the timer runs out, and has a world cooldown afterward. Can also be set in battle by Harvest Glow or started by admins with /lunar start harvest_moon.",
       "overworldEffects": [
         "Covers the night sky in warm amber and golden moonlight.",
         "Hydrates nearby farmland blocks automatically and boosts crop growth ticks around players.",
@@ -22039,7 +22039,7 @@
       "summary": "The Blue Moon rises. Cool light covers the sky.",
       "detail": "A frigid lunar force increases the damage of Ice-type moves by 25%, heals Water-type Pokemon at the end of each turn, makes Psychic-type moves able to hit Dark-type Pokemon, and hurts Pokemon who have their Speed stat lowered.",
       "image": "assets/moons/bluemoonsprite.png",
-      "howItHappens": "Give your Selyn a Blue Gemstone to hold, Shift + Right Click her, and press the Lunar Activate button in the Cobblemon interaction menu (or use /selyn lunar or /lunar start blue_moon).",
+      "howItHappens": "Place a Stardais altar and right click it at night with a Blue Gemstone, or give your Selyn a Blue Gemstone to hold, Shift + Right Click her, and press the lunar activate icon in the Cobblemon menu (also works with /selyn lunar or /lunar start blue_moon). In battle, Moon Maiden's Edict sets Blue Moon weather.",
       "overworldEffects": [
         "Washes the Overworld night sky in cool silver and blue light with shimmering particles.",
         "Grants players mild Speed boosts and helps water Pokemon/mobs breathe on land.",
@@ -22729,7 +22729,7 @@
     {
       "id": "summoning",
       "title": "Summoning Lunar Events",
-      "body": "Blood Moons and Harvest Moons arrive naturally on rare nights, while Selyn can summon a Blue Moon directly once holding a Blue Gemstone. Shift + Right Click Selyn to open the Cobblemon menu and click the lunar icon."
+      "body": "Lunar moons do not happen randomly. Craft a Stardais altar (2 Firmanent Shards, 1 Moon Stone, and 2 dyes in Aurelia, Luminara, or Nocturna styles) and right click it at night with a Blood, Harvest, or Blue Gemstone to start that moon. For Blue Moon, you can also give Selyn a Blue Gemstone, Shift + Right Click her, and click the lunar icon in the Cobblemon menu."
     },
     {
       "id": "transformations",
