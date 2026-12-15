@@ -34,7 +34,7 @@ function cardBackground(c) {
 }
 
 function imgTag(src, fallback, alt, attrs = "") {
-  const bust = (s) => (s && s.includes("sacrivlade") && !s.includes("?") ? `${s}?v=20261215d` : s);
+  const bust = (s) => (s && s.includes("sacrivlade") && !s.includes("?") ? `${s}?v=20261215f` : s);
   const safeSrc = esc(bust(src || fallback || ""));
   const safeFb = esc(bust(fallback || ""));
   return `<img src="${safeSrc}" data-fallback="${safeFb}" alt="${esc(alt)}" ${attrs} onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}">`;
@@ -443,7 +443,7 @@ function renderPokemonDetail(root, id) {
     btn.addEventListener("click", () => {
       const m = btn.dataset.viewMode;
       const raw = m === "pose" ? (c.pose || c.idle) : (c.idle || c.pose);
-      previewImg.src = raw && raw.includes("sacrivlade") && !raw.includes("?") ? `${raw}?v=20261215d` : raw;
+      previewImg.src = raw && raw.includes("sacrivlade") && !raw.includes("?") ? `${raw}?v=20261215f` : raw;
       root.querySelectorAll("[data-view-mode]").forEach((x) => x.classList.toggle("active", x === btn));
     });
   });
@@ -803,7 +803,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261215e");
+  const response = await fetch("data/fmm.json?v=20261215f");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   document.getElementById("brand-icon").src = state.data.logo;
