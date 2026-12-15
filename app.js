@@ -5,295 +5,800 @@ const typeColors = {
   dark: "#756a85", steel: "#8b9cad", fairy: "#d98cbd"
 };
 const statLabels = { hp: "HP", attack: "Attack", defence: "Defense", special_attack: "Sp. Atk", special_defence: "Sp. Def", speed: "Speed" };
-const state = { data: null, query: "", type: "all", kind: "all", moon: "blue" };
+const state = {
+  data: null,
+  moon: "blue",
+  dex: { query: "", category: "all", type: "all", sort: "family" },
+  mechTab: "abilities",
+  mechQuery: ""
+};
 
-const escapeHtml = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[character]);
-const typePill = (type) => `<span class="type-pill"><i class="type-dot" style="--dot-color:${typeColors[type] ?? "#9b8fb5"}"></i>${escapeHtml(type)}</span>`;
-const formatDex = (dex) => dex ? `No. ${String(dex).padStart(4, "0")}` : "Form";
+const esc = (v = "") => String(v).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
+const typePill = (t) => `<span class="type-pill" style="--tcol:${typeColors[t] ?? "#8c72c7"}"><i class="type-icon"></i>${esc(t)}</span>`;
 
-function setHeroMoon(moonId) {
-  if (!state.data?.events?.length) return;
-  const event = state.data.events.find((entry) => entry.id === moonId) || state.data.events.find((entry) => entry.id === "blue") || state.data.events[0];
-  if (!event) return;
-  state.moon = event.id;
-  const orbit = document.querySelector("#hero-orbit");
-  const img = document.querySelector("#hero-moon");
-  const caption = document.querySelector("#hero-moon-caption");
-  if (orbit) orbit.dataset.tone = event.tone || "azure";
-  if (img) {
-    img.src = event.image || "";
-    img.alt = event.name || "Moon";
+function cardBackground(c) {
+  if (c.id === "hemonawa" || c.id.includes("bloodmoon") || c.id === "bloodsplitter" || c.id === "faylure") {
+    return "radial-gradient(circle at 50% 48%, rgba(165, 38, 66, 0.28), rgba(20, 10, 15, 0.92) 72%)";
   }
-  if (caption) caption.textContent = event.summary || "";
-  document.querySelectorAll(".orbit-label[data-moon]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.moon === event.id);
+  if (c.id === "apolluna" || c.id.includes("blossom") || c.id === "protocaste" || c.id === "guardicaste") {
+    return "radial-gradient(circle at 50% 48%, rgba(180, 136, 48, 0.24), rgba(20, 16, 10, 0.92) 72%)";
+  }
+  if (c.id === "sacrivlade") {
+    return "radial-gradient(circle at 50% 48%, rgba(168, 178, 206, 0.22), rgba(28, 20, 42, 0.94) 72%)";
+  }
+  if (c.id === "cubboo" || c.id === "sughoulette" || c.id === "harpivoir") {
+    return "radial-gradient(circle at 50% 48%, rgba(168, 136, 198, 0.22), rgba(22, 16, 30, 0.92) 72%)";
+  }
+  const t = typeColors[c.types[0]] ?? "#8c72c7";
+  return `radial-gradient(circle at 50% 48%, color-mix(in srgb, ${t} 22%, transparent), rgba(18, 14, 24, 0.94) 74%)`;
+}
+
+function imgTag(src, fallback, alt, attrs = "") {
+  const safeSrc = esc(src || fallback || "");
+  const safeFb = esc(fallback || "");
+  return `<img src="${safeSrc}" data-fallback="${safeFb}" alt="${esc(alt)}" ${attrs} onerror="if(this.dataset.fallback && this.src!==this.dataset.fallback){this.src=this.dataset.fallback;}">`;
+}
+
+function formatRatio(maleRatio) {
+  if (maleRatio === null || maleRatio === undefined) return "Unknown";
+  if (maleRatio < 0) return "Genderless";
+  if (maleRatio === 0) return "100% Female";
+  if (maleRatio === 1) return "100% Male";
+  return `${Math.round(maleRatio * 100)}% M / ${Math.round((1 - maleRatio) * 100)}% F`;
+}
+
+function setMoonTheme(id) {
+  state.moon = id;
+  document.body.dataset.moon = id;
+}
+
+function getRoute() {
+  const raw = decodeURIComponent(location.hash.replace(/^#/, "")).trim();
+  if (!raw || raw === "top" || raw === "home") return { page: "home" };
+  if (raw === "creatures" || raw === "pokedex") return { page: "pokedex" };
+  if (raw.startsWith("creature=")) return { page: "pokemon", id: raw.slice("creature=".length) };
+  if (raw.startsWith("pokemon/")) return { page: "pokemon", id: raw.slice("pokemon/".length) };
+  if (raw === "moons") return { page: "moons" };
+  if (raw.startsWith("moon/")) return { page: "moon", id: raw.slice("moon/".length) };
+  if (raw === "mechanics") return { page: "mechanics" };
+  if (raw === "items") return { page: "items" };
+  if (raw.startsWith("item/")) return { page: "item", id: raw.slice("item/".length) };
+  if (["guides", "structures", "datapacks", "commands", "changelog"].includes(raw)) return { page: raw };
+  return { page: "home" };
+}
+
+function updateActiveNav(page) {
+  const activeKey = page === "pokemon" ? "pokedex" : page === "moon" ? "moons" : page === "item" ? "items" : page;
+  document.querySelectorAll("[data-nav]").forEach((el) => {
+    el.classList.toggle("active", el.dataset.nav === activeKey);
   });
 }
 
-function renderCreatures() {
-  const grid = document.querySelector("#creature-grid");
-  const query = state.query.trim().toLowerCase();
-  const filtered = state.data.creatures.filter((creature) => {
-    const searchText = [creature.name, creature.kind, ...creature.types, ...creature.abilities.map((ability) => ability.name), ...creature.labels].join(" ").toLowerCase();
-    const matchesQuery = !query || searchText.includes(query);
-    const matchesType = state.type === "all" || creature.types.includes(state.type);
-    const matchesKind = state.kind === "all" || creature.kind === state.kind;
-    return matchesQuery && matchesType && matchesKind;
-  });
+function renderHome(root) {
+  const moonMap = Object.fromEntries(state.data.events.map((e) => [e.id, e]));
+  const moon = moonMap[state.moon] || state.data.events[0];
+  setMoonTheme(moon.id);
+  const guardian = state.data.creatures.find((c) => c.id === moon.legendary?.id) || state.data.creatures[0];
+  const featured = state.data.creatures.find((c) => c.id === "sacrivlade") || state.data.creatures[0];
+  const latest = state.data.changelog[0];
 
-  const meta = document.querySelector("#results-meta");
-  if (filtered.length === state.data.creatures.length) {
-    meta.textContent = "Hover a card to see its idle, click for stats and moves.";
-  } else {
-    meta.textContent = `Showing ${filtered.length} of ${state.data.creatures.length} creatures.`;
+  root.innerHTML = `
+    <section class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Cobblemon Mod Encyclopedia</p>
+        <h1 class="title-gold">Fai's Mythical Monstrosities</h1>
+        <p class="hero-lede">Browse original species, regional forms, lunar night events, custom battle mechanics, recipes, and spawn locations pulled straight from the mod.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#pokedex">Open Pokedex</a>
+          <a class="button" href="#moon/${esc(moon.id)}">Explore ${esc(moon.name)}</a>
+          <a class="button" href="#items">Items &amp; Relics</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>${state.data.creatures.length}</b><span>Creatures</span></div>
+          <div class="hero-stat"><b>${state.data.events.length}</b><span>Lunar Moons</span></div>
+          <div class="hero-stat"><b>${state.data.abilities.length + state.data.moves.length}</b><span>Custom Mechanics</span></div>
+          <div class="hero-stat"><b>${state.data.items.length}</b><span>Items &amp; Relics</span></div>
+        </div>
+      </div>
+
+      <div class="hero-stage">
+        <div>
+          <div class="moon-dial">
+            <div class="moon-ring"></div>
+            <div class="moon-ring inner"></div>
+            <img class="moon-emblem" src="${esc(moon.image)}" alt="${esc(moon.name)}">
+          </div>
+          <div class="moon-switches">
+            ${state.data.events.map((ev) => `<button class="moon-chip ${ev.id === moon.id ? "active" : ""}" type="button" data-hero-moon="${esc(ev.id)}">${esc(ev.name.replace(" Moon", ""))}</button>`).join("")}
+          </div>
+        </div>
+        <div class="hero-guardian">
+          <p class="eyebrow">${esc(moon.name)} Guardian</p>
+          <a href="#pokemon/${esc(guardian.id)}">${imgTag(guardian.idle || guardian.pose, guardian.pose, guardian.name)}</a>
+          <h3><a href="#pokemon/${esc(guardian.id)}">${esc(guardian.name)}</a></h3>
+          <div class="type-row">${guardian.types.map(typePill).join("")}</div>
+          <p>${esc(moon.summary)}</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="celestial-divider"><h2>Three Moons of the Overworld</h2></div>
+    <section class="moon-trio">
+      ${state.data.events.map((ev) => `
+        <article class="moon-panel ${esc(ev.id)}">
+          <div class="moon-panel-head">
+            <img src="${esc(ev.image)}" alt="${esc(ev.name)}">
+            <div>
+              <p class="eyebrow">Lunar Event</p>
+              <h3>${esc(ev.name)}</h3>
+            </div>
+          </div>
+          <p class="muted">${esc(ev.detail)}</p>
+          <div><a class="button" href="#moon/${esc(ev.id)}">Read ${esc(ev.name)} Guide</a></div>
+        </article>`).join("")}
+    </section>
+
+    <div class="home-split">
+      <section class="manuscript-box">
+        <p class="eyebrow">Featured Entry</p>
+        <div class="featured-card">
+          <div class="featured-stage" style="background:${cardBackground(featured)}">
+            <a href="#pokemon/${esc(featured.id)}">${imgTag(featured.idle || featured.pose, featured.pose, featured.name)}</a>
+          </div>
+          <div>
+            <h3><a href="#pokemon/${esc(featured.id)}" class="title-gold">${esc(featured.name)}</a></h3>
+            <div class="type-row" style="margin:8px 0">${featured.types.map(typePill).join("")}</div>
+            <p class="muted">${esc(featured.lore[0] || "")}</p>
+            <p class="muted" style="font-size:0.84rem">Use an Oathblade on Gallade to unlock Sacrivlade. Crafts vertically with a Nether Star, Eye of Ender, and Netherite Sword.</p>
+            <a class="button primary" href="#pokemon/${esc(featured.id)}">View Full Entry</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="manuscript-box">
+        <p class="eyebrow">Latest Update (${esc(latest.version)})</p>
+        <h3>${esc(latest.date)}</h3>
+        <ul class="update-list">
+          ${latest.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}
+        </ul>
+        <div style="margin-top:14px"><a class="button" href="#changelog">Full Changelog</a></div>
+      </section>
+    </div>`;
+
+  root.querySelectorAll("[data-hero-moon]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setMoonTheme(btn.dataset.heroMoon);
+      renderHome(root);
+    });
+  });
+}
+
+function renderPokedex(root) {
+  const categories = ["all", "Original Species", "Regional Form", "Legendary"];
+  const allTypes = [...new Set(state.data.creatures.flatMap((c) => c.types))].sort();
+
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Celestial Pokedex</h2></div>
+    <div class="manuscript-box">
+      <div class="toolbar">
+        <input id="dex-search" class="search-input" type="search" placeholder="Search name, type, ability, biome..." value="${esc(state.dex.query)}">
+        <select id="dex-sort" class="select-sort" aria-label="Sort Pokemon">
+          <option value="family" ${state.dex.sort === "family" ? "selected" : ""}>Sort: Evolution Family</option>
+          <option value="name" ${state.dex.sort === "name" ? "selected" : ""}>Sort: Name (A to Z)</option>
+          <option value="bst" ${state.dex.sort === "bst" ? "selected" : ""}>Sort: Base Stat Total</option>
+          <option value="dex" ${state.dex.sort === "dex" ? "selected" : ""}>Sort: Dex Number</option>
+        </select>
+      </div>
+      <div class="toolbar" style="margin-bottom:8px">
+        <div class="segment-row" id="cat-row">
+          ${categories.map((cat) => `<button class="chip-btn ${state.dex.category === cat ? "active" : ""}" type="button" data-cat="${esc(cat)}">${cat === "all" ? "All Categories" : esc(cat)}</button>`).join("")}
+        </div>
+        <span id="dex-count" class="muted"></span>
+      </div>
+      <div class="type-filter-row" id="type-row">
+        <button class="chip-btn ${state.dex.type === "all" ? "active" : ""}" type="button" data-type="all">All Types</button>
+        ${allTypes.map((t) => `<button class="chip-btn ${state.dex.type === t ? "active" : ""}" type="button" data-type="${esc(t)}">${esc(t.toUpperCase())}</button>`).join("")}
+      </div>
+    </div>
+    <div id="dex-grid" class="pokedex-grid"></div>`;
+
+  const paintCards = () => {
+    const q = state.dex.query.trim().toLowerCase();
+    const list = state.data.creatures.filter((c) => {
+      const hay = [
+        c.name, c.category, c.family, ...c.types,
+        ...c.abilities.map((a) => a.name),
+        c.spawnNote, ...c.spawns.flatMap((s) => s.biomes)
+      ].join(" ").toLowerCase();
+      return (!q || hay.includes(q))
+        && (state.dex.category === "all" || c.category === state.dex.category)
+        && (state.dex.type === "all" || c.types.includes(state.dex.type));
+    });
+
+    list.sort((a, b) => {
+      if (state.dex.sort === "name") return a.name.localeCompare(b.name);
+      if (state.dex.sort === "bst") return b.total - a.total || a.name.localeCompare(b.name);
+      if (state.dex.sort === "dex") return (a.dex ?? 99999) - (b.dex ?? 99999) || a.name.localeCompare(b.name);
+      return a.family.localeCompare(b.family) || a.total - b.total || a.name.localeCompare(b.name);
+    });
+
+    root.querySelector("#dex-count").textContent = `${list.length} of ${state.data.creatures.length} entries`;
+    const grid = root.querySelector("#dex-grid");
+    if (!list.length) {
+      grid.innerHTML = `<p class="muted">No matching Pokemon found.</p>`;
+      return;
+    }
+
+    grid.innerHTML = list.map((c) => {
+      const pose = c.pose || c.idle || "";
+      const idle = c.idle || pose;
+      const hint = c.category === "Legendary"
+        ? (c.spawns[0]?.time || "Lunar Event")
+        : c.evolution
+          ? `From ${c.evolution.from}`
+          : (c.spawns[0]?.bucket || c.family);
+      return `
+        <a class="dex-card" href="#pokemon/${esc(c.id)}" data-card="${esc(c.id)}">
+          <div class="dex-card-stage" style="background:${cardBackground(c)}">
+            <span class="dex-badge ${c.category === "Legendary" ? "legendary" : ""}">${esc(c.category)}</span>
+            ${c.dex ? `<span class="dex-num-subtle">#${String(c.dex).padStart(4, "0")}</span>` : ""}
+            ${imgTag(pose, pose, c.name, `data-pose="${esc(pose)}" data-idle="${esc(idle)}"`)}
+          </div>
+          <div class="dex-card-body">
+            <h3>${esc(c.name)}</h3>
+            <div class="type-row">${c.types.map(typePill).join("")}</div>
+            <div class="dex-meta-line">BST ${c.total || "Base"} &bull; ${esc(hint)}</div>
+          </div>
+        </a>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-card]").forEach((card) => {
+      const im = card.querySelector("img");
+      card.addEventListener("mouseenter", () => { if (im?.dataset.idle) im.src = im.dataset.idle; });
+      card.addEventListener("mouseleave", () => { if (im?.dataset.pose) im.src = im.dataset.pose; });
+    });
+  };
+
+  root.querySelector("#dex-search").addEventListener("input", (e) => { state.dex.query = e.target.value; paintCards(); });
+  root.querySelector("#dex-sort").addEventListener("change", (e) => { state.dex.sort = e.target.value; paintCards(); });
+  root.querySelectorAll("[data-cat]").forEach((b) => b.addEventListener("click", () => {
+    state.dex.category = b.dataset.cat;
+    root.querySelectorAll("[data-cat]").forEach((x) => x.classList.toggle("active", x === b));
+    paintCards();
+  }));
+  root.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => {
+    state.dex.type = b.dataset.type;
+    root.querySelectorAll("[data-type]").forEach((x) => x.classList.toggle("active", x === b));
+    paintCards();
+  }));
+  paintCards();
+}
+
+function renderPokemonDetail(root, id) {
+  const c = state.data.creatures.find((x) => x.id === id);
+  if (!c) {
+    root.innerHTML = `<div class="manuscript-box"><h2>Entry not found</h2><p class="muted">No Pokemon matched "${esc(id)}".</p><a class="button" href="#pokedex">Back to Pokedex</a></div>`;
+    return;
   }
 
-  grid.innerHTML = filtered.map((creature) => {
-    const imgSrc = creature.pose || creature.idle || "";
-    const idleSrc = creature.idle || imgSrc;
-    return `<button class="creature-card" type="button" data-creature="${escapeHtml(creature.id)}">
-      <div class="card-top">
-        <span class="dex-num">${formatDex(creature.dex)}</span>
-        <span class="kind-tag">${escapeHtml(creature.kind)}</span>
-      </div>
-      <div class="card-stage">
-        <img src="${escapeHtml(imgSrc)}" data-pose="${escapeHtml(imgSrc)}" data-idle="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} 3D model">
-      </div>
-      <h3>${escapeHtml(creature.name)}</h3>
-      <div class="card-bottom">
-        <div class="type-row">${creature.types.map(typePill).join("")}</div>
-        ${creature.total ? `<span class="bst-tag">BST ${creature.total}</span>` : ""}
-      </div>
-    </button>`;
-  }).join("");
-
-  document.querySelector("#empty-state").hidden = filtered.length > 0;
-
-  grid.querySelectorAll("[data-creature]").forEach((card) => {
-    const img = card.querySelector("img");
-    card.addEventListener("click", () => openCreature(card.dataset.creature));
-    card.addEventListener("mouseenter", () => { if (img?.dataset.idle) img.src = img.dataset.idle; });
-    card.addEventListener("mouseleave", () => { if (img?.dataset.pose) img.src = img.dataset.pose; });
-    card.addEventListener("focus", () => { if (img?.dataset.idle) img.src = img.dataset.idle; });
-    card.addEventListener("blur", () => { if (img?.dataset.pose) img.src = img.dataset.pose; });
-  });
-}
-
-function renderFilters() {
-  const kinds = ["all", "Fakemon", "Form"];
-  const kindBox = document.querySelector("#kind-filters");
-  kindBox.innerHTML = kinds.map((kind) => `<button class="segment-btn ${kind === "all" ? "active" : ""}" type="button" data-kind="${kind}">${kind === "all" ? "All" : kind}</button>`).join("");
-  kindBox.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
-    state.kind = button.dataset.kind;
-    kindBox.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
-    renderCreatures();
-  }));
-
-  const types = [...new Set(state.data.creatures.flatMap((creature) => creature.types))].sort();
-  const container = document.querySelector("#type-filters");
-  container.innerHTML = ["all", ...types].map((type) => type === "all"
-    ? `<button class="filter-chip active" type="button" data-type="all">All Types</button>`
-    : `<button class="filter-chip" type="button" data-type="${type}"><i class="type-dot" style="--dot-color:${typeColors[type] ?? "#9b8fb5"}"></i>${type}</button>`
-  ).join("");
-  container.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
-    state.type = button.dataset.type;
-    container.querySelectorAll("button").forEach((item) => item.classList.toggle("active", item === button));
-    renderCreatures();
-  }));
-}
-
-function openCreature(id) {
-  const creature = state.data.creatures.find((entry) => entry.id === id);
-  if (!creature) return;
-
-  const idleSrc = creature.idle || creature.pose || "";
-  const poseSrc = creature.pose || creature.idle || "";
-  const hasStats = Object.keys(creature.stats).length > 0;
-  const statRows = Object.entries(creature.stats).map(([key, value]) => `
+  const relatedFamily = state.data.creatures.filter((x) => x.family === c.family && x.id !== c.id);
+  const customAbilities = c.abilities.filter((a) => a.isCustom || a.desc);
+  const customMoveIds = new Set(c.moves.filter((m) => m.isCustom).map((m) => m.id));
+  const customMoveDetails = state.data.moves.filter((m) => customMoveIds.has(m.id));
+  const levelMoves = c.moves.filter((m) => /^\d+$/.test(m.method));
+  const otherMoves = c.moves.filter((m) => !/^\d+$/.test(m.method));
+  const statRows = Object.entries(c.stats).map(([k, val]) => `
     <tr>
-      <th>${statLabels[key] ?? escapeHtml(key)}</th>
-      <td class="stat-val">${value}</td>
-      <td><span class="stat-track"><i class="stat-fill ${value >= 100 ? "high" : ""}" style="width:${Math.min(100, (value / 160) * 100)}%"></i></span></td>
+      <th>${statLabels[k] ?? esc(k)}</th>
+      <td class="stat-val">${val}</td>
+      <td><span class="stat-track"><i class="stat-fill ${val >= 100 ? "high" : ""}" style="width:${Math.min(100, (val / 160) * 100)}%"></i></span></td>
     </tr>`).join("");
 
-  const levelMoves = creature.moves.filter((move) => /^\d+$/.test(move.method));
-  const otherMoves = creature.moves.filter((move) => !/^\d+$/.test(move.method));
-  const evolution = creature.evolution
-    ? `<div class="detail-evo"><b>${escapeHtml(creature.evolution.from)}</b><span class="muted">&rarr; ${escapeHtml(creature.evolution.method)}${creature.evolution.requirements.length ? ` (${creature.evolution.requirements.map(escapeHtml).join(", ")})` : ""} &rarr;</span><b>${escapeHtml(creature.name)}</b></div>`
-    : "";
-
-  const container = document.querySelector("#dialog-content");
-  container.innerHTML = `
-    <div class="record-head">
-      <div>
-        <div class="detail-meta">
-          <span class="dex-num">${formatDex(creature.dex)}</span>
-          <span class="kind-tag">${escapeHtml(creature.kind)}</span>
-        </div>
-        <h2>${escapeHtml(creature.name)}</h2>
-        <div class="type-row">${creature.types.map(typePill).join("")}</div>
-        <div class="detail-lore">
-          ${creature.lore.length ? creature.lore.map((line) => `<p>${escapeHtml(line)}</p>`).join("") : "<p>No dex entry written yet.</p>"}
-        </div>
-        ${evolution}
+  root.innerHTML = `
+    <div class="crumb-bar">
+      <div class="crumb-links">
+        <a href="#home">Home</a> <span>/</span> <a href="#pokedex">Pokedex</a> <span>/</span> <b>${esc(c.name)}</b>
       </div>
-      <div class="record-showcase">
-        <div class="record-stage">
-          <img id="detail-model-img" src="${escapeHtml(idleSrc)}" alt="${escapeHtml(creature.name)} animated idle">
-        </div>
-        <div class="mode-toggle">
-          <button class="mode-btn active" type="button" data-mode="idle">Idle Animation</button>
-          <button class="mode-btn" type="button" data-mode="pose">Static Pose</button>
-        </div>
-      </div>
+      <span class="muted">${esc(c.category)} &bull; ${esc(c.family)}</span>
     </div>
 
-    <div class="detail-strip">
-      <div class="strip-cell">
-        <span class="label">Abilities</span>
-        <div class="ability-list">${creature.abilities.map((ability) => `<span class="ability-tag">${escapeHtml(ability.name)}${ability.hidden ? "<small>(Hidden)</small>" : ""}</span>`).join("") || "Inherits base species"}</div>
-      </div>
-      <div class="strip-cell">
-        <span class="label">Height / Weight</span>
-        <b>${creature.height ? `${(creature.height / 10).toFixed(1)} m` : "N/A"} / ${creature.weight ? `${(creature.weight / 10).toFixed(1)} kg` : "N/A"}</b>
-      </div>
-      <div class="strip-cell">
-        <span class="label">Catch Rate</span>
-        <b>${creature.catchRate ?? "N/A"}</b>
-      </div>
-      <div class="strip-cell">
-        <span class="label">Base Stat Total</span>
-        <b>${creature.total || "Base species"}</b>
-      </div>
-    </div>
+    <div class="manuscript-box">
+      <div class="detail-hero">
+        <div class="viewer-card">
+          <div class="viewer-stage" id="model-stage" style="background:${cardBackground(c)}">
+            ${imgTag(c.idle || c.pose, c.pose, c.name, 'id="detail-preview"')}
+            <span class="viewer-hint">Drag to inspect &bull; Scroll or buttons to zoom</span>
+          </div>
+          <div class="viewer-controls">
+            <button class="chip-btn active" type="button" data-view-mode="idle">Idle Animation</button>
+            <button class="chip-btn" type="button" data-view-mode="pose">Static Pose</button>
+            <button class="chip-btn" type="button" id="zoom-in">Zoom +</button>
+            <button class="chip-btn" type="button" id="zoom-out">Zoom -</button>
+            <button class="chip-btn" type="button" id="reset-cam">Reset Camera</button>
+          </div>
+        </div>
 
-    <div class="detail-grid">
-      <section class="panel-box">
-        <h3>Base Stats</h3>
-        ${hasStats ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${creature.total}</td><td></td></tr></table>` : `<p class="empty-state">Inherits base species stats.</p>`}
-      </section>
-      ${creature.drops.length ? `
-        <section class="panel-box">
-          <h3>Drops</h3>
-          <table class="data-table">
-            <thead><tr><th>Item</th><th>Chance / Quantity</th></tr></thead>
-            <tbody>${creature.drops.map((drop) => `<tr><td>${escapeHtml(drop.name)}</td><td>${drop.chance ? `${drop.chance}%` : escapeHtml(drop.quantity || "1")}</td></tr>`).join("")}</tbody>
-          </table>
-        </section>` : ""}
-      ${(levelMoves.length || otherMoves.length) ? `
-        <section class="panel-box">
-          <h3>Learnset</h3>
-          <div class="learnset-wrap">
-            <div>
+        <div>
+          <p class="eyebrow">${c.dex ? `No. ${String(c.dex).padStart(4, "0")}` : "Regional / Variant Form"} &bull; ${esc(c.category)}</p>
+          <h1 class="title-gold" style="font-size:2.3rem">${esc(c.name)}</h1>
+          <div class="type-row" style="margin:10px 0 14px">${c.types.map(typePill).join("")}</div>
+          ${c.lore.map((p) => `<p>${esc(p)}</p>`).join("") || `<p class="muted">No Pokedex text recorded yet.</p>`}
+          <div class="info-facts">
+            <div class="fact-cell"><span>Abilities</span><b>${c.abilities.map((a) => `${esc(a.name)}${a.hidden ? " (Hidden)" : ""}`).join(", ") || "Base species"}</b></div>
+            <div class="fact-cell"><span>Base Stat Total</span><b>${c.total || "Base species"}</b></div>
+            <div class="fact-cell"><span>Height / Weight</span><b>${c.height ? `${(c.height / 10).toFixed(1)} m` : "N/A"} / ${c.weight ? `${(c.weight / 10).toFixed(1)} kg` : "N/A"}</b></div>
+            <div class="fact-cell"><span>Gender / Breeding</span><b>${esc(formatRatio(c.maleRatio))} &bull; ${esc(c.eggGroups.join(", ") || "None")}</b></div>
+            <div class="fact-cell"><span>Movement &amp; Riding</span><b>${esc(c.movement || "Grounded")}${c.rideable ? " &bull; Rideable" : ""}</b></div>
+            <div class="fact-cell"><span>Catch Rate</span><b>${c.catchRate ?? "N/A"}</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="chip-btn active" type="button" data-jump="sec-stats">Overview</button>
+        <button class="chip-btn" type="button" data-jump="sec-spawns">Encounters</button>
+        <button class="chip-btn" type="button" data-jump="sec-evo">Evolution &amp; Forms</button>
+        <button class="chip-btn" type="button" data-jump="sec-moves">Moves &amp; Learnset</button>
+      </div>
+
+      <div class="detail-sections">
+        <section id="sec-stats" class="two-col">
+          <div>
+            <h3>Base Stats</h3>
+            ${statRows ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${c.total}</td><td></td></tr></table>` : `<p class="muted">Inherits base stats.</p>`}
+          </div>
+          <div>
+            <h3>Signature Abilities &amp; Drops</h3>
+            ${customAbilities.map((a) => `
+              <div class="ability-card">
+                <b>${esc(a.name)}</b> ${a.hidden ? '<span class="muted">(Hidden)</span>' : ""}
+                <p class="muted" style="margin:4px 0 0;font-size:0.86rem">${esc(a.desc || "Standard Cobblemon ability.")}</p>
+              </div>`).join("") || `<p class="muted">Uses standard abilities.</p>`}
+            ${c.drops.length ? `
+              <h4 style="margin-top:14px">Drops</h4>
+              <table class="data-table"><tbody>${c.drops.map((d) => `<tr><td>${esc(d.name)}</td><td>${d.chance ? `${d.chance}%` : esc(d.quantity || "1")}</td></tr>`).join("")}</tbody></table>` : ""}
+          </div>
+        </section>
+
+        <section id="sec-spawns">
+          <h3>Where to Find</h3>
+          ${c.spawnNote ? `<p class="muted">${esc(c.spawnNote)}</p>` : ""}
+          ${c.spawns.length ? `
+            <div style="overflow-x:auto">
               <table class="data-table">
-                <thead><tr><th>Lv.</th><th>Level Up Moves</th></tr></thead>
-                <tbody>${levelMoves.map((move) => `<tr><td class="col-code">${escapeHtml(move.method)}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
+                <thead><tr><th>Bucket</th><th>Levels</th><th>Biomes / Structures</th><th>Time &amp; Notes</th></tr></thead>
+                <tbody>${c.spawns.map((s) => `
+                  <tr>
+                    <td><b>${esc(s.bucket)}</b></td>
+                    <td>Lv. ${esc(s.level)}</td>
+                    <td>${esc([...s.biomes, ...s.structures].join(", ") || "Overworld")}</td>
+                    <td>${esc([s.time, s.note].filter(Boolean).join(" | "))}</td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : `<p class="muted">${c.evolution ? `Obtained by transforming or evolving ${esc(c.evolution.from)} (${esc(c.evolution.method)}${c.evolution.requirements.length ? `: ${esc(c.evolution.requirements.join(", "))}` : ""}).` : "Check Blood Moon / Harvest Moon spawn tables or evolution method."}</p>`}
+        </section>
+
+        <section id="sec-evo">
+          <h3>Evolution, Transformation &amp; Related Entries</h3>
+          <div class="evo-chain" style="margin-top:10px">
+            ${c.evolution ? `
+              <div class="evo-node"><b>${esc(c.evolution.from)}</b> <span class="muted">&rarr; ${esc(c.evolution.method)}${c.evolution.requirements.length ? ` (${esc(c.evolution.requirements.join(", "))})` : ""} &rarr;</span> <b>${esc(c.name)}</b></div>` : ""}
+            ${relatedFamily.map((rel) => `
+              <a class="evo-node" href="#pokemon/${esc(rel.id)}">
+                ${imgTag(rel.pose || rel.idle, rel.pose, rel.name)}
+                <span><b>${esc(rel.name)}</b><br><small class="muted">${esc(rel.category)}</small></span>
+              </a>`).join("")}
+          </div>
+        </section>
+
+        <section id="sec-moves">
+          <h3>Signature Custom Moves</h3>
+          ${customMoveDetails.length ? `
+            <div style="overflow-x:auto;margin-bottom:16px">
+              <table class="data-table">
+                <thead><tr><th>Move</th><th>Type</th><th>Cat.</th><th>Power</th><th>Acc</th><th>Effect</th></tr></thead>
+                <tbody>${customMoveDetails.map((m) => `
+                  <tr>
+                    <td><b>${esc(m.name)}</b></td>
+                    <td>${typePill(m.type)}</td>
+                    <td>${esc(m.category)}</td>
+                    <td>${m.basePower || "—"}</td>
+                    <td>${esc(m.accuracy)}</td>
+                    <td>${esc(m.desc || "")}</td>
+                  </tr>`).join("")}
+                </tbody>
+              </table>
+            </div>` : `<p class="muted">Learns standard Cobblemon moves.</p>`}
+
+          <div class="two-col">
+            <div>
+              <h4>Level Up Learnset</h4>
+              <table class="data-table">
+                <thead><tr><th>Lv.</th><th>Move</th></tr></thead>
+                <tbody>${levelMoves.map((m) => `<tr><td>${esc(m.method)}</td><td>${esc(m.name)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None</td></tr>`}</tbody>
               </table>
             </div>
             <div>
+              <h4>TM, Egg &amp; Tutor Moves</h4>
               <table class="data-table">
-                <thead><tr><th>Method</th><th>Other Moves</th></tr></thead>
-                <tbody>${otherMoves.map((move) => `<tr><td class="col-code">${escapeHtml(move.method.toUpperCase())}</td><td>${escapeHtml(move.name)}</td></tr>`).join("") || `<tr><td colspan="2">None</td></tr>`}</tbody>
+                <thead><tr><th>Source</th><th>Move</th></tr></thead>
+                <tbody>${otherMoves.map((m) => `<tr><td>${esc(m.method.toUpperCase())}</td><td>${esc(m.name)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None</td></tr>`}</tbody>
               </table>
             </div>
           </div>
-        </section>` : ""}
+        </section>
+      </div>
     </div>`;
 
-  const detailImg = container.querySelector("#detail-model-img");
-  container.querySelectorAll(".mode-btn").forEach((btn) => {
+  // Interactive preview controls (idle/pose + drag tilt + zoom + reset)
+  const previewImg = root.querySelector("#detail-preview");
+  const stage = root.querySelector("#model-stage");
+  let rx = 0, ry = 0, zoom = 1, dragging = false, sx = 0, sy = 0;
+  const applyTransform = () => {
+    if (previewImg) previewImg.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${zoom})`;
+  };
+  stage?.addEventListener("pointerdown", (e) => { dragging = true; sx = e.clientX; sy = e.clientY; stage.setPointerCapture(e.pointerId); });
+  stage?.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    ry = Math.max(-45, Math.min(45, ry + (e.clientX - sx) * 0.4));
+    rx = Math.max(-25, Math.min(25, rx - (e.clientY - sy) * 0.35));
+    sx = e.clientX; sy = e.clientY;
+    applyTransform();
+  });
+  stage?.addEventListener("pointerup", () => { dragging = false; });
+  stage?.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.75, Math.min(2.0, zoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+    applyTransform();
+  }, { passive: false });
+  root.querySelector("#zoom-in")?.addEventListener("click", () => { zoom = Math.min(2.0, zoom + 0.15); applyTransform(); });
+  root.querySelector("#zoom-out")?.addEventListener("click", () => { zoom = Math.max(0.75, zoom - 0.15); applyTransform(); });
+  root.querySelector("#reset-cam")?.addEventListener("click", () => { rx = 0; ry = 0; zoom = 1; applyTransform(); });
+  root.querySelectorAll("[data-view-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const mode = btn.dataset.mode;
-      detailImg.src = mode === "pose" ? poseSrc : idleSrc;
-      container.querySelectorAll(".mode-btn").forEach((other) => other.classList.toggle("active", other === btn));
+      const m = btn.dataset.viewMode;
+      previewImg.src = m === "pose" ? (c.pose || c.idle) : (c.idle || c.pose);
+      root.querySelectorAll("[data-view-mode]").forEach((x) => x.classList.toggle("active", x === btn));
     });
   });
-
-  const dialog = document.querySelector("#creature-dialog");
-  if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
-  history.replaceState(null, "", `#creature=${encodeURIComponent(id)}`);
+  root.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById(btn.dataset.jump)?.scrollIntoView({ behavior: "smooth" });
+      root.querySelectorAll("[data-jump]").forEach((x) => x.classList.toggle("active", x === btn));
+    });
+  });
 }
 
-function renderEvents() {
-  document.querySelector("#event-grid").innerHTML = state.data.events.map((event) => `
-    <article class="event-card ${escapeHtml(event.tone || "azure")}">
-      <img src="${escapeHtml(event.image)}" alt="${escapeHtml(event.name)}">
-      <p class="eyebrow">Lunar Condition</p>
-      <h3>${escapeHtml(event.name)}</h3>
-      <p class="event-summary">${escapeHtml(event.summary)}</p>
-      <p>${escapeHtml(event.detail || "")}</p>
-    </article>`).join("");
+function renderMoonsIndex(root) {
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Lunar Moons &amp; Night Events</h2></div>
+    <section class="moon-trio">
+      ${state.data.events.map((ev) => {
+        const leg = state.data.creatures.find((c) => c.id === ev.legendary?.id);
+        return `
+          <article class="moon-panel ${esc(ev.id)}">
+            <div class="moon-panel-head">
+              <img src="${esc(ev.image)}" alt="${esc(ev.name)}">
+              <div><p class="eyebrow">Lunar Condition</p><h3>${esc(ev.name)}</h3></div>
+            </div>
+            <p>${esc(ev.summary)}</p>
+            <p class="muted" style="font-size:0.86rem">${esc(ev.detail)}</p>
+            ${leg ? `<div class="evo-node" style="margin-top:auto"><a href="#pokemon/${esc(leg.id)}" style="display:flex;align-items:center;gap:10px">${imgTag(leg.pose, leg.pose, leg.name)}<span><b>${esc(leg.name)}</b><br><small class="muted">${esc(ev.legendary.levels)}</small></span></a></div>` : ""}
+            <a class="button primary" href="#moon/${esc(ev.id)}">Open ${esc(ev.name)} Page</a>
+          </article>`;
+      }).join("")}
+    </section>
+
+    <div class="celestial-divider"><h3>Minibosses &amp; Shooting Stars</h3></div>
+    <div class="two-col">
+      <article class="manuscript-box">
+        <h3>Blood Moon Minibosses</h3>
+        <p class="muted">Minibosses spawn during intense Blood Moons at 2x scale with glowing red eyes and boss bars. They fight with 2x battle HP, Resistance, Strength, Speed, and a 5% shiny chance, dropping Bloodstone or Blood Gemstones when beaten.</p>
+      </article>
+      <article class="manuscript-box">
+        <h3>Shooting Stars</h3>
+        <p class="muted">Rare shooting stars cross the Overworld night sky and leave Firmanent Shards where they land. Admins can also trigger one with <code>/shootingstar</code>.</p>
+      </article>
+    </div>`;
 }
 
-function renderArtifacts() {
-  document.querySelector("#artifact-grid").innerHTML = state.data.items.map((item) => `
-    <article class="item-card">
-      <div class="item-tile">${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">` : ""}</div>
-      <div>
-        <h3>${escapeHtml(item.name)}</h3>
-        <p>${escapeHtml(item.description || "")}</p>
-        ${item.lore ? `<p class="item-lore">${escapeHtml(item.lore)}</p>` : ""}
+function renderMoonDetail(root, id) {
+  const ev = state.data.events.find((e) => e.id === id) || state.data.events[0];
+  setMoonTheme(ev.id);
+  const leg = state.data.creatures.find((c) => c.id === ev.legendary?.id);
+  const excl = ev.exclusives.map((cid) => state.data.creatures.find((c) => c.id === cid)).filter(Boolean);
+  const relItems = ev.relatedItems.map((iid) => state.data.items.find((i) => i.id === iid)).filter(Boolean);
+
+  root.innerHTML = `
+    <div class="crumb-bar">
+      <div class="crumb-links"><a href="#home">Home</a> <span>/</span> <a href="#moons">Lunar Moons</a> <span>/</span> <b>${esc(ev.name)}</b></div>
+    </div>
+    <article class="moon-panel ${esc(ev.id)}" style="padding:24px">
+      <div class="moon-panel-head">
+        <img src="${esc(ev.image)}" alt="${esc(ev.name)}" style="width:72px;height:72px">
+        <div>
+          <p class="eyebrow">Lunar Weather Guide</p>
+          <h1 class="title-gold">${esc(ev.name)}</h1>
+          <p class="muted" style="margin:4px 0 0">${esc(ev.summary)}</p>
+        </div>
       </div>
-    </article>`).join("");
+
+      <div class="two-col" style="margin-top:18px">
+        <div class="manuscript-box">
+          <h3>How It Occurs &amp; Summoning</h3>
+          <p class="muted">${esc(ev.howItHappens)}</p>
+          <h3 style="margin-top:16px">Overworld Effects</h3>
+          <ul class="update-list">${ev.overworldEffects.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+        <div class="manuscript-box">
+          <h3>Exact Battle Mechanics</h3>
+          <ul class="update-list">${ev.battleRules.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        </div>
+      </div>
+
+      ${leg ? `
+        <div class="manuscript-box" style="margin-top:16px">
+          <h3>Legendary Encounter: ${esc(leg.name)} (${esc(ev.legendary.levels)})</h3>
+          <div class="evo-chain" style="margin-top:10px">
+            <a class="evo-node" href="#pokemon/${esc(leg.id)}">${imgTag(leg.idle || leg.pose, leg.pose, leg.name)}<span><b>${esc(leg.name)}</b><br><small class="muted">${esc(ev.legendary.note)}</small></span></a>
+          </div>
+        </div>` : ""}
+
+      <div class="two-col" style="margin-top:16px">
+        <div class="manuscript-box">
+          <h3>Associated Pokemon</h3>
+          <div class="evo-chain" style="margin-top:10px">
+            ${excl.map((c) => `<a class="evo-node" href="#pokemon/${esc(c.id)}">${imgTag(c.pose, c.pose, c.name)}<span><b>${esc(c.name)}</b></span></a>`).join("")}
+          </div>
+        </div>
+        <div class="manuscript-box">
+          <h3>Associated Items</h3>
+          <div class="evo-chain" style="margin-top:10px">
+            ${relItems.map((it) => `<a class="evo-node" href="#item/${esc(it.id)}"><img src="${esc(it.image)}" alt="${esc(it.name)}"><span><b>${esc(it.name)}</b></span></a>`).join("")}
+          </div>
+        </div>
+      </div>
+    </article>`;
+}
+
+function renderMechanics(root) {
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Custom Abilities &amp; Signature Moves</h2></div>
+    <div class="manuscript-box">
+      <div class="toolbar">
+        <div class="segment-row">
+          <button class="chip-btn ${state.mechTab === "abilities" ? "active" : ""}" type="button" data-mtab="abilities">Abilities (${state.data.abilities.length})</button>
+          <button class="chip-btn ${state.mechTab === "moves" ? "active" : ""}" type="button" data-mtab="moves">Moves (${state.data.moves.length})</button>
+        </div>
+        <input id="mech-search" class="search-input" type="search" placeholder="Filter abilities or moves..." value="${esc(state.mechQuery)}">
+      </div>
+      <div id="mech-list" style="overflow-x:auto"></div>
+    </div>`;
+
+  const paint = () => {
+    const q = state.mechQuery.trim().toLowerCase();
+    const box = root.querySelector("#mech-list");
+    if (state.mechTab === "abilities") {
+      const list = state.data.abilities.filter((a) => !q || `${a.name} ${a.desc}`.toLowerCase().includes(q));
+      box.innerHTML = `<table class="data-table"><thead><tr><th>Ability</th><th>Effect</th><th>Used By</th></tr></thead><tbody>${
+        list.map((a) => `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.desc || a.shortDesc)}</td><td>${a.users.map((u) => `<a href="#pokemon/${esc(u.id)}" class="chip-btn">${esc(u.name)}</a>`).join(" ") || "Special / Form"}</td></tr>`).join("")
+      }</tbody></table>`;
+    } else {
+      const list = state.data.moves.filter((m) => !q || `${m.name} ${m.type} ${m.desc}`.toLowerCase().includes(q));
+      box.innerHTML = `<table class="data-table"><thead><tr><th>Move</th><th>Type</th><th>Cat.</th><th>Power</th><th>Acc</th><th>Effect</th><th>Users</th></tr></thead><tbody>${
+        list.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${typePill(m.type)}</td><td>${esc(m.category)}</td><td>${m.basePower || "—"}</td><td>${esc(m.accuracy)}</td><td>${esc(m.desc)}</td><td>${m.users.map((u) => `<a href="#pokemon/${esc(u.id)}" class="chip-btn">${esc(u.name)}</a>`).join(" ") || "—"}</td></tr>`).join("")
+      }</tbody></table>`;
+    }
+  };
+  root.querySelectorAll("[data-mtab]").forEach((b) => b.addEventListener("click", () => {
+    state.mechTab = b.dataset.mtab;
+    root.querySelectorAll("[data-mtab]").forEach((x) => x.classList.toggle("active", x === b));
+    paint();
+  }));
+  root.querySelector("#mech-search").addEventListener("input", (e) => { state.mechQuery = e.target.value; paint(); });
+  paint();
+}
+
+function renderItems(root) {
+  const featured = state.data.items.find((i) => i.featured) || state.data.items[0];
+  const groups = ["Legendary Relics", "Lunar Gemstones", "Evolution & Form Items", "Poke Balls", "Utility Items"];
+
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Items &amp; Relics</h2></div>
+    <div class="manuscript-box featured-relic">
+      <img src="${esc(featured.image)}" alt="${esc(featured.name)}">
+      <div>
+        <p class="eyebrow">${esc(featured.category)}</p>
+        <h2 class="title-gold">${esc(featured.name)}</h2>
+        <p class="muted">${esc(featured.description || featured.usage)}</p>
+        <p style="font-size:0.86rem;margin:6px 0 0">${esc(featured.acquisition)}</p>
+      </div>
+      <a class="button primary" href="#item/${esc(featured.id)}">Inspect Relic &amp; Recipe</a>
+    </div>
+    ${groups.map((grp) => {
+      const list = state.data.items.filter((i) => i.category === grp);
+      if (!list.length) return "";
+      return `
+        <h3 style="margin:20px 0 10px;color:var(--gold-bright)">${esc(grp)}</h3>
+        <div class="item-grid">
+          ${list.map((it) => `
+            <a class="item-card" href="#item/${esc(it.id)}">
+              <div class="item-tile"><img src="${esc(it.image)}" alt="${esc(it.name)}"></div>
+              <div>
+                <h3>${esc(it.name)}</h3>
+                <p class="muted" style="margin:4px 0 0;font-size:0.86rem">${esc(it.description || it.usage)}</p>
+              </div>
+            </a>`).join("")}
+        </div>`;
+    }).join("")}`;
+}
+
+function renderItemDetail(root, id) {
+  const it = state.data.items.find((i) => i.id === id);
+  if (!it) {
+    root.innerHTML = `<div class="manuscript-box"><h2>Item not found</h2><a class="button" href="#items">Back to Items</a></div>`;
+    return;
+  }
+
+  let recipeHtml = `<p class="muted">Obtained via drops, world finds, or NPC/Pokemon interactions.</p>`;
+  if (it.recipe?.type === "Shaped Crafting") {
+    const rows = it.recipe.pattern.slice(0, 3);
+    while (rows.length < 3) rows.push("   ");
+    const slots = rows.flatMap((row) => [0, 1, 2].map((col) => {
+      const ch = row[col] ?? " ";
+      const label = ch === " " ? "" : (it.recipe.key[ch] ?? ch);
+      return `<div class="recipe-slot ${label ? "" : "empty"}">${esc(label || ".")}</div>`;
+    }));
+    recipeHtml = `<div class="recipe-grid">${slots.join("")}</div>`;
+  } else if (it.recipe?.type === "Shapeless Crafting") {
+    recipeHtml = `<p>Shapeless: ${it.recipe.ingredients.map((x) => `<code>${esc(x)}</code>`).join(" + ")}</p>`;
+  }
+
+  root.innerHTML = `
+    <div class="crumb-bar"><div class="crumb-links"><a href="#home">Home</a> <span>/</span> <a href="#items">Items</a> <span>/</span> <b>${esc(it.name)}</b></div></div>
+    <div class="manuscript-box">
+      <div class="featured-card" style="grid-template-columns:150px 1fr">
+        <div class="featured-stage" style="height:150px"><img src="${esc(it.image)}" alt="${esc(it.name)}" style="width:110px;height:110px"></div>
+        <div>
+          <p class="eyebrow">${esc(it.category)}</p>
+          <h1 class="title-gold">${esc(it.name)}</h1>
+          <p style="margin:6px 0"><code>${esc(it.itemId)}</code></p>
+          <p>${esc(it.description || "")}</p>
+          ${it.lore ? `<p class="muted">${esc(it.lore)}</p>` : ""}
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:20px">
+        <div>
+          <h3>Acquisition &amp; Usage</h3>
+          <p><b>How to get it:</b> <span class="muted">${esc(it.acquisition)}</span></p>
+          <p><b>What it does:</b> <span class="muted">${esc(it.usage)}</span></p>
+          ${it.related.length ? `<h4>Related Pokemon</h4><div class="evo-chain">${it.related.map((r) => `<a class="evo-node" href="#pokemon/${esc(r.id)}"><b>${esc(r.name)}</b></a>`).join("")}</div>` : ""}
+        </div>
+        <div>
+          <h3>Crafting Recipe</h3>
+          <div style="margin-top:10px">${recipeHtml}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderGuides(root) {
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Gameplay Guides</h2></div>
+    <div class="detail-sections">
+      ${state.data.guides.map((g) => `<article class="manuscript-box"><h3>${esc(g.title)}</h3><p class="muted">${esc(g.body)}</p></article>`).join("")}
+    </div>`;
+}
+
+function renderStructures(root) {
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>World Structures</h2></div>
+    <div class="detail-sections">
+      ${state.data.structures.map((s) => `
+        <article class="manuscript-box">
+          <p class="eyebrow">${esc(s.biomes)}</p>
+          <h3>${esc(s.name)}</h3>
+          <p class="muted">${esc(s.summary)}</p>
+        </article>`).join("")}
+    </div>`;
+}
+
+function renderDatapacks(root) {
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Datapack Guide: Custom Lunar Spawns</h2></div>
+    <article class="manuscript-box">
+      <p class="muted">You can customize Blood Moon, Harvest Moon, and Blue Moon spawns through datapack JSON files placed at:</p>
+      <p><code>data/faismythicalmonstrosities/blood_moon_spawn_tables/&lt;name&gt;.json</code></p>
+      <p class="muted">Each entry supports fields like <code>species</code>, <code>weight</code>, <code>minLevel</code>, <code>maxLevel</code>, <code>requiredLunarEvent</code> (<code>blood_moon</code>, <code>harvest_moon</code>, or <code>blue_moon</code>), <code>condition</code> (set to <code>"miniboss"</code> for 2x minibosses), <code>requiredBiomeTags</code>, <code>minY</code>, <code>maxY</code>, and <code>requiresOpenSky</code>.</p>
+      <p class="muted">Use <code>/bloodmoon reload_spawns</code> or <code>/bloodmoon validate_config</code> in game to test edits right away.</p>
+    </article>`;
+}
+
+function renderCommands(root) {
+  const rows = [
+    ["/lunar start blood_moon | blue_moon | harvest_moon", "Starts that lunar moon right away"],
+    ["/lunar stop / /lunar info", "Stops the current moon or shows what is active"],
+    ["/shootingstar", "Drops a Firmanent Shard shooting star in the Overworld sky"],
+    ["/bloodmoon spawn | mark | unmark | set_title | guard | list | clear_bars", "Spawns or manages Blood Moon minibosses and clears boss bars"],
+    ["/bloodmoon config | reload_config | reload_spawns | validate_config", "Views, reloads, or checks Blood Moon config and spawn tables"],
+    ["/selyn lunar / /selyn reset_lunar_timer", "Has your Selyn call a Blue Moon with a Blue Gemstone, or resets her cooldown"],
+    ["/lootoad satchel", "Opens your own Lootoad's satchel"]
+  ];
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Admin &amp; Player Commands</h2></div>
+    <div class="manuscript-box" style="overflow-x:auto">
+      <table class="data-table">
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>${rows.map(([cmd, desc]) => `<tr><td><code>${esc(cmd)}</code></td><td>${esc(desc)}</td></tr>`).join("")}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderChangelog(root) {
+  root.innerHTML = `
+    <div class="celestial-divider"><h2>Changelog</h2></div>
+    ${state.data.changelog.map((rel) => `
+      <article class="manuscript-box" style="margin-bottom:16px">
+        <p class="eyebrow">${esc(rel.date)}</p>
+        <h3>${esc(rel.version)}</h3>
+        <ul class="update-list">${rel.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
+      </article>`).join("")}`;
+}
+
+function renderRoute() {
+  if (!state.data) return;
+  const root = document.getElementById("app-root");
+  const r = getRoute();
+  updateActiveNav(r.page);
+  document.getElementById("docs-menu")?.classList.remove("open");
+  document.getElementById("site-nav")?.classList.remove("open");
+
+  if (r.page === "home") renderHome(root);
+  else if (r.page === "pokedex") renderPokedex(root);
+  else if (r.page === "pokemon") renderPokemonDetail(root, r.id);
+  else if (r.page === "moons") renderMoonsIndex(root);
+  else if (r.page === "moon") renderMoonDetail(root, r.id);
+  else if (r.page === "mechanics") renderMechanics(root);
+  else if (r.page === "items") renderItems(root);
+  else if (r.page === "item") renderItemDetail(root, r.id);
+  else if (r.page === "guides") renderGuides(root);
+  else if (r.page === "structures") renderStructures(root);
+  else if (r.page === "datapacks") renderDatapacks(root);
+  else if (r.page === "commands") renderCommands(root);
+  else if (r.page === "changelog") renderChangelog(root);
+  else renderHome(root);
+
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 async function init() {
   const response = await fetch("data/fmm.json");
-  if (!response.ok) throw new Error("Failed to load wiki data.");
+  if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
-  document.querySelector("#brand-icon").src = state.data.logo;
-  document.querySelector("#footer-icon").src = state.data.logo;
-  document.querySelector("#creature-count").textContent = state.data.creatures.length;
-  document.querySelector("#event-count").textContent = state.data.events.length;
-  document.querySelector("#item-count").textContent = state.data.items.length;
-  setHeroMoon("blue");
-  renderFilters();
-  renderCreatures();
-  renderEvents();
-  renderArtifacts();
-
-  if (location.hash.startsWith("#creature=")) {
-    openCreature(decodeURIComponent(location.hash.split("=")[1]));
-  }
+  document.getElementById("brand-icon").src = state.data.logo;
+  document.getElementById("footer-icon").src = state.data.logo;
+  document.getElementById("footer-version").textContent = `Cobblemon Mod Wiki (${state.data.version})`;
+  renderRoute();
 }
 
-document.querySelectorAll(".orbit-label[data-moon]").forEach((button) => {
-  button.addEventListener("click", () => setHeroMoon(button.dataset.moon));
-});
-document.querySelector("#search-input").addEventListener("input", (event) => {
-  state.query = event.target.value;
-  renderCreatures();
-});
-document.querySelector(".search-jump").addEventListener("click", () => {
-  document.querySelector("#creatures").scrollIntoView();
-  document.querySelector("#site-nav").classList.remove("open");
-  document.querySelector(".menu-button").setAttribute("aria-expanded", "false");
-  setTimeout(() => document.querySelector("#search-input").focus(), 350);
-});
-document.querySelector(".menu-button").addEventListener("click", (event) => {
-  const nav = document.querySelector("#site-nav");
+window.addEventListener("hashchange", renderRoute);
+document.querySelector(".menu-button")?.addEventListener("click", (e) => {
+  const nav = document.getElementById("site-nav");
   const open = nav.classList.toggle("open");
-  event.currentTarget.setAttribute("aria-expanded", String(open));
+  e.currentTarget.setAttribute("aria-expanded", String(open));
 });
-document.querySelectorAll("#site-nav a").forEach((link) => {
-  link.addEventListener("click", () => {
-    document.querySelector("#site-nav").classList.remove("open");
-    document.querySelector(".menu-button").setAttribute("aria-expanded", "false");
-  });
+document.querySelector(".docs-toggle")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  const menu = document.getElementById("docs-menu");
+  const open = menu.classList.toggle("open");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
 });
-document.querySelector(".dialog-close").addEventListener("click", () => {
-  document.querySelector("#creature-dialog").close();
-});
-document.querySelector("#creature-dialog").addEventListener("close", () => {
-  if (location.hash.startsWith("#creature=")) {
-    history.replaceState(null, "", "#creatures");
-  }
-});
-document.querySelector("#creature-dialog").addEventListener("click", (event) => {
-  if (event.target === event.currentTarget) event.currentTarget.close();
+document.addEventListener("click", () => {
+  document.getElementById("docs-menu")?.classList.remove("open");
 });
 
-init().catch((error) => {
-  document.querySelector("#creature-grid").innerHTML = `<p class="empty-state">${escapeHtml(error.message)}</p>`;
+init().catch((err) => {
+  document.getElementById("app-root").innerHTML = `<div class="manuscript-box"><p>${esc(err.message)}</p></div>`;
 });
