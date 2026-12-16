@@ -52,16 +52,17 @@ function evalVec3(v, tSec, def) {
 
 function parseEntry(entry, tSec, def) {
   if (Array.isArray(entry) || typeof entry === "number") {
-    return { vec: evalVec3(entry, tSec, def), mode: "linear", pre: null };
+    return { vec: evalVec3(entry, tSec, def), mode: "linear", pre: null, isStep: false };
   }
   if (entry && typeof entry === "object") {
     return {
       vec: evalVec3(entry.vector ?? entry.post ?? entry.pre, tSec, def),
       mode: entry.lerp_mode || "linear",
-      pre: entry.pre ? evalVec3(entry.pre, tSec, def) : null
+      pre: entry.pre ? evalVec3(entry.pre, tSec, def) : null,
+      isStep: entry.post !== undefined && entry.pre === undefined && entry.vector === undefined && !entry.lerp_mode
     };
   }
-  return { vec: def, mode: "linear", pre: null };
+  return { vec: def, mode: "linear", pre: null, isStep: false };
 }
 
 function evalChannel(track, tSec, channel) {
@@ -90,6 +91,7 @@ function evalChannel(track, tSec, channel) {
 
   const p1 = parseEntry(k1, tSec, def);
   const p2 = parseEntry(k2, tSec, def);
+  if (p2.isStep) return p1.vec;
   const u = (tSec - t1) / (t2 - t1);
 
   if (p1.mode === "catmullrom" || p2.mode === "catmullrom") {
@@ -130,15 +132,15 @@ function buildCubeGeometry(cube, boneMirror, pivot, texW, texH) {
 
     if (!flatX && !flatY) {
       faces.push({ verts: [[x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [x0, y0, z0]], uv: uvNorth, n: [0, 0, -1] });
-      faces.push({ verts: [[x1, y1, z1], [x0, y1, z1], [x0, y0, z1], [x1, y0, z1]], uv: uvSouth, n: [0, 0, 1] });
+      if (!flatZ) faces.push({ verts: [[x1, y1, z1], [x0, y1, z1], [x0, y0, z1], [x1, y0, z1]], uv: uvSouth, n: [0, 0, 1] });
     }
     if (!flatZ && !flatY) {
       faces.push({ verts: [[x0, y1, z1], [x0, y1, z0], [x0, y0, z0], [x0, y0, z1]], uv: mirror ? uvEast : uvWest, n: [-1, 0, 0] });
-      faces.push({ verts: [[x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [x1, y0, z0]], uv: mirror ? uvWest : uvEast, n: [1, 0, 0] });
+      if (!flatX) faces.push({ verts: [[x1, y1, z0], [x1, y1, z1], [x1, y0, z1], [x1, y0, z0]], uv: mirror ? uvWest : uvEast, n: [1, 0, 0] });
     }
     if (!flatX && !flatZ) {
       faces.push({ verts: [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], uv: uvUp, n: [0, 1, 0] });
-      faces.push({ verts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], uv: uvDown, n: [0, -1, 0] });
+      if (!flatY) faces.push({ verts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], uv: uvDown, n: [0, -1, 0] });
     }
   } else if (cube.uv && typeof cube.uv === "object") {
     const faceMap = {
@@ -186,6 +188,7 @@ function buildCubeGeometry(cube, boneMirror, pivot, texW, texH) {
   geo.setAttribute("normal", new THREE.Float32BufferAttribute(normArr, 3));
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvArr, 2));
   geo.setIndex(idxArr);
+  geo.userData.inverted = inverted;
   return geo;
 }
 
@@ -253,6 +256,14 @@ export async function mountBedrockViewer(container, modelInfo) {
     alphaTest: 0.1,
     side: THREE.DoubleSide
   });
+  const outlineMaterial = new THREE.MeshLambertMaterial({
+    map: baseTex,
+    emissiveMap: emTex || null,
+    emissive: new THREE.Color(emTex ? 0xffffff : 0x000000),
+    transparent: true,
+    alphaTest: 0.1,
+    side: THREE.FrontSide
+  });
 
   const geo = geoJson["minecraft:geometry"][0];
   const texW = geo.description?.texture_width || baseTex.image.width || 64;
@@ -281,9 +292,12 @@ export async function mountBedrockViewer(container, modelInfo) {
 
     for (const c of (b.cubes || [])) {
       if (Math.abs(c.origin?.[1] ?? 0) > 500) continue;
+      const [sx = 0, sy = 0, sz = 0] = c.size || [];
+      if ((Math.abs(sx) >= 64 || Math.abs(sy) >= 64) && (sx === 0 || sy === 0 || sz === 0)) continue;
+      if (b.name === "scryu_galaxy_swirl") continue;
       const cpv = c.rotation ? (c.pivot || pv) : pv;
       const bufGeo = buildCubeGeometry(c, b.mirror, cpv, texW, texH);
-      const mesh = new THREE.Mesh(bufGeo, material);
+      const mesh = new THREE.Mesh(bufGeo, bufGeo.userData.inverted ? outlineMaterial : material);
       if (c.rotation) {
         const cGrp = new THREE.Group();
         cGrp.position.set(cpv[0] - pv[0], cpv[1] - pv[1], cpv[2] - pv[2]);
@@ -422,10 +436,12 @@ export async function mountBedrockViewer(container, modelInfo) {
       }
       const nextMap = flag && shinyTex ? shinyTex : baseTex;
       const nextEm = flag && emShinyTex ? emShinyTex : emTex;
-      material.map = nextMap;
-      material.emissiveMap = nextEm || null;
-      material.emissive.setHex(nextEm ? 0xffffff : 0x000000);
-      material.needsUpdate = true;
+      for (const mat of [material, outlineMaterial]) {
+        mat.map = nextMap;
+        mat.emissiveMap = nextEm || null;
+        mat.emissive.setHex(nextEm ? 0xffffff : 0x000000);
+        mat.needsUpdate = true;
+      }
     },
     zoomBy(delta) {
       zoom = clamp(zoom + delta, 0.45, 2.8);
@@ -449,6 +465,7 @@ export async function mountBedrockViewer(container, modelInfo) {
         if (obj.geometry) obj.geometry.dispose();
       });
       material.dispose();
+      outlineMaterial.dispose();
       baseTex.dispose();
       shinyTex?.dispose();
       emTex?.dispose();

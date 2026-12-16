@@ -613,7 +613,7 @@ function renderPokemonDetail(root, id) {
   const stage = root.querySelector("#model-stage");
   if (has3d && stage) {
     const token = ++viewerLoadToken;
-    import("./viewer3d.js?v=20261216b")
+    import("./viewer3d.js?v=20261216h")
       .then(({ mountBedrockViewer }) => mountBedrockViewer(stage, c.model3d))
       .then((viewer) => {
         if (token !== viewerLoadToken) {
