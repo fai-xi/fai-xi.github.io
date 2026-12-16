@@ -63,19 +63,15 @@ function linkify(text = "", excludeHref = "") {
 
 function cardBackground(c) {
   if (c.id === "hemonawa" || c.id.includes("bloodmoon") || c.id === "bloodsplitter" || c.id === "faylure") {
-    return "radial-gradient(circle at 50% 48%, rgba(165, 38, 66, 0.28), rgba(20, 10, 15, 0.92) 72%)";
+    return "#261c1f";
   }
   if (c.id === "apolluna" || c.id.includes("blossom") || c.id === "protocaste" || c.id === "guardicaste") {
-    return "radial-gradient(circle at 50% 48%, rgba(180, 136, 48, 0.24), rgba(20, 16, 10, 0.92) 72%)";
+    return "#252119";
   }
-  if (c.id === "sacrivlade") {
-    return "radial-gradient(circle at 50% 48%, rgba(168, 178, 206, 0.22), rgba(28, 20, 42, 0.94) 72%)";
+  if (c.id === "sacrivlade" || c.id === "cubboo" || c.id === "sughoulette" || c.id === "harpivoir") {
+    return "#1f2228";
   }
-  if (c.id === "cubboo" || c.id === "sughoulette" || c.id === "harpivoir") {
-    return "radial-gradient(circle at 50% 48%, rgba(168, 136, 198, 0.22), rgba(22, 16, 30, 0.92) 72%)";
-  }
-  const t = typeColors[c.types[0]] ?? "#8c72c7";
-  return `radial-gradient(circle at 50% 48%, color-mix(in srgb, ${t} 22%, transparent), rgba(18, 14, 24, 0.94) 74%)`;
+  return "#202226";
 }
 
 function imgTag(src, fallback, alt, attrs = "") {
@@ -93,9 +89,14 @@ function formatRatio(maleRatio) {
   return `${Math.round(maleRatio * 100)}% M / ${Math.round((1 - maleRatio) * 100)}% F`;
 }
 
-function setMoonTheme(id) {
-  state.moon = id;
-  document.body.dataset.moon = id;
+function applyTheme(mode) {
+  const dark = mode === "dark";
+  document.body.classList.toggle("dark", dark);
+  const btn = document.getElementById("theme-toggle");
+  if (btn) btn.textContent = dark ? "Light" : "Dark";
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", dark ? "#1b1d20" : "#f3efe6");
+  localStorage.setItem("fmm_theme", dark ? "dark" : "light");
 }
 
 function getRoute() {
@@ -121,101 +122,97 @@ function updateActiveNav(page) {
 }
 
 function renderHome(root) {
-  const moonMap = Object.fromEntries(state.data.events.map((e) => [e.id, e]));
-  const moon = moonMap[state.moon] || state.data.events[0];
-  setMoonTheme(moon.id);
-  const guardian = state.data.creatures.find((c) => c.id === moon.legendary?.id) || state.data.creatures[0];
   const featured = state.data.creatures.find((c) => c.id === "sacrivlade") || state.data.creatures[0];
   const latest = state.data.changelog[0];
+  const creatureMap = Object.fromEntries(state.data.creatures.map((c) => [c.id, c]));
 
   root.innerHTML = `
-    <section class="hero-grid">
-      <div class="hero-copy">
-        <p class="eyebrow">Cobblemon Mod Wiki</p>
-        <h1 class="title-gold">Fai's Mythical Monstrosities</h1>
-        <p class="hero-lede">Everything in the mod in one spot! &lt;3</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#pokedex">Open Pokedex</a>
-          <a class="button" href="#moon/${esc(moon.id)}">Explore ${esc(moon.name)}</a>
-          <a class="button" href="#items">Items &amp; Relics</a>
+    <section class="wiki-banner">
+      <div class="wiki-banner-head">
+        <div class="wiki-banner-title">
+          <img src="${esc(state.data.logo)}" alt="Mod icon">
+          <div>
+            <h1>Fai's Mythical Monstrosities</h1>
+            <p>Everything in the mod in one spot! &lt;3</p>
+          </div>
         </div>
-        <div class="hero-stats">
-          <div class="hero-stat"><b>${state.data.creatures.length}</b><span>Creatures</span></div>
-          <div class="hero-stat"><b>${state.data.events.length}</b><span>Lunar Moons</span></div>
-          <div class="hero-stat"><b>${state.data.abilities.length + state.data.moves.length}</b><span>Custom Mechanics</span></div>
-          <div class="hero-stat"><b>${state.data.items.length}</b><span>Items &amp; Relics</span></div>
-        </div>
+        <form class="wiki-search-form" id="home-search">
+          <input type="search" id="home-search-input" placeholder="Search Pokemon, biome, type...">
+          <button class="button primary" type="submit">Search</button>
+        </form>
       </div>
-
-      <div class="hero-stage">
-        <div>
-          <div class="moon-dial">
-            <div class="moon-ring"></div>
-            <div class="moon-ring inner"></div>
-            <img class="moon-emblem" src="${esc(moon.image)}" alt="${esc(moon.name)}">
-          </div>
-          <div class="moon-switches">
-            ${state.data.events.map((ev) => `<button class="moon-chip ${ev.id === moon.id ? "active" : ""}" type="button" data-hero-moon="${esc(ev.id)}">${esc(ev.name.replace(" Moon", ""))}</button>`).join("")}
-          </div>
-        </div>
-        <div class="hero-guardian">
-          <p class="eyebrow">${esc(moon.name)} Guardian</p>
-          <a href="#pokemon/${esc(guardian.id)}">${imgTag(guardian.idle || guardian.pose, guardian.pose, guardian.name)}</a>
-          <h3><a href="#pokemon/${esc(guardian.id)}">${esc(guardian.name)}</a></h3>
-          <div class="type-row">${guardian.types.map(typePill).join("")}</div>
-          <p>${linkify(moon.summary, `#moon/${moon.id}`)}</p>
-        </div>
+      <div class="wiki-quick-links">
+        <a href="#pokedex">Pokedex (${state.data.creatures.length})</a>
+        <a href="#moons">Lunar Moons (${state.data.events.length})</a>
+        <a href="#mechanics">Moves &amp; Abilities (${state.data.abilities.length + state.data.moves.length})</a>
+        <a href="#items">Items &amp; Recipes (${state.data.items.length})</a>
+        <a href="#guides">Guides</a>
       </div>
     </section>
 
-    <div class="celestial-divider"><h2>Lunar Moons</h2></div>
-    <section class="moon-trio">
-      ${state.data.events.map((ev) => `
-        <article class="moon-panel ${esc(ev.id)}">
-          <div class="moon-panel-head">
-            <img src="${esc(ev.image)}" alt="${esc(ev.name)}">
+    <div class="wiki-front-grid">
+      <div class="wiki-col">
+        <section class="manuscript-box">
+          <h2>Lunar Moons</h2>
+          <div class="moon-list">
+            ${state.data.events.map((ev) => {
+              const g = creatureMap[ev.legendary?.id];
+              return `
+                <div class="moon-row ${esc(ev.id)}">
+                  <img src="${esc(ev.image)}" alt="${esc(ev.name)}">
+                  <div class="moon-row-meta">
+                    <h3><a class="wiki-link" href="#moon/${esc(ev.id)}">${esc(ev.name)}</a></h3>
+                    <p>${linkify(ev.summary, `#moon/${ev.id}`)}</p>
+                  </div>
+                  ${g ? `<a class="moon-row-guardian" href="#pokemon/${esc(g.id)}">${imgTag(g.pose, g.pose, g.name)}<span>${esc(g.name)}</span></a>` : ""}
+                </div>`;
+            }).join("")}
+          </div>
+        </section>
+
+        <section class="manuscript-box">
+          <h2>Featured Entry: <a class="wiki-link" href="#pokemon/${esc(featured.id)}">${esc(featured.name)}</a></h2>
+          <div class="featured-card">
+            <div class="featured-stage" style="background:${cardBackground(featured)}">
+              <a href="#pokemon/${esc(featured.id)}">${imgTag(featured.idle || featured.pose, featured.pose, featured.name)}</a>
+            </div>
             <div>
-              <p class="eyebrow">Lunar Event</p>
-              <h3>${esc(ev.name)}</h3>
+              <div class="type-row" style="margin-bottom:8px">${featured.types.map(typePill).join("")}</div>
+              <p class="muted" style="margin-top:0">${linkify(featured.lore[0] || "", `#pokemon/${featured.id}`)}</p>
+              <p style="font-size:0.88rem">${linkify("Use an Oathblade on Gallade to unlock Sacrivlade.", `#pokemon/${featured.id}`)}</p>
+              <a class="button" href="#pokemon/${esc(featured.id)}">View Entry</a>
             </div>
           </div>
-          <p class="muted">${linkify(ev.detail, `#moon/${ev.id}`)}</p>
-          <div><a class="button" href="#moon/${esc(ev.id)}">Read ${esc(ev.name)} Guide</a></div>
-        </article>`).join("")}
-    </section>
+        </section>
+      </div>
 
-    <div class="home-split">
-      <section class="manuscript-box">
-        <p class="eyebrow">Featured Entry</p>
-        <div class="featured-card">
-          <div class="featured-stage" style="background:${cardBackground(featured)}">
-            <a href="#pokemon/${esc(featured.id)}">${imgTag(featured.idle || featured.pose, featured.pose, featured.name)}</a>
-          </div>
-          <div>
-            <h3><a href="#pokemon/${esc(featured.id)}" class="title-gold">${esc(featured.name)}</a></h3>
-            <div class="type-row" style="margin:8px 0">${featured.types.map(typePill).join("")}</div>
-            <p class="muted">${linkify(featured.lore[0] || "", `#pokemon/${featured.id}`)}</p>
-            <p class="muted" style="font-size:0.84rem">${linkify("Use an Oathblade on Gallade to unlock Sacrivlade.", `#pokemon/${featured.id}`)}</p>
-            <a class="button primary" href="#pokemon/${esc(featured.id)}">View Full Entry</a>
-          </div>
-        </div>
-      </section>
+      <aside class="wiki-col">
+        <section class="manuscript-box">
+          <h2>Latest Update (${esc(latest.version)})</h2>
+          <p class="eyebrow">${esc(latest.date)}</p>
+          <ul class="update-list">
+            ${latest.highlights.map((h) => `<li>${linkify(h)}</li>`).join("")}
+          </ul>
+          <div style="margin-top:14px"><a class="button" href="#changelog">Full Changelog</a></div>
+        </section>
 
-      <section class="manuscript-box">
-        <p class="eyebrow">Latest Update (${esc(latest.version)})</p>
-        <h3>${esc(latest.date)}</h3>
-        <ul class="update-list">
-          ${latest.highlights.map((h) => `<li>${linkify(h)}</li>`).join("")}
-        </ul>
-        <div style="margin-top:14px"><a class="button" href="#changelog">Full Changelog</a></div>
-      </section>
+        <section class="manuscript-box">
+          <h2>More Pages</h2>
+          <ul class="quick-list">
+            <li><a href="#structures">Structures</a><span>Moon Temple location and 3x legendary boost radius</span></li>
+            <li><a href="#datapacks">Datapack Guide</a><span>Custom lunar spawn tables and JSON fields</span></li>
+            <li><a href="#commands">Commands</a><span>/lunar, /bloodmoon, /selyn, and /lootoad</span></li>
+            <li><a href="#guides">Guides</a><span>Stardais ritual, regional forms, and wild quirks</span></li>
+          </ul>
+        </section>
+      </aside>
     </div>`;
 
-  root.querySelectorAll("[data-hero-moon]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      setMoonTheme(btn.dataset.heroMoon);
-      renderHome(root);
-    });
+  root.querySelector("#home-search")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = root.querySelector("#home-search-input")?.value || "";
+    state.dex.query = val.trim();
+    location.hash = "#pokedex";
   });
 }
 
@@ -889,6 +886,10 @@ function renderRoute() {
 }
 
 async function init() {
+  applyTheme(localStorage.getItem("fmm_theme") || "light");
+  document.getElementById("theme-toggle")?.addEventListener("click", () => {
+    applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+  });
   const response = await fetch("data/fmm.json?v=20261216b");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
