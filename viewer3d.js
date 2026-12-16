@@ -192,6 +192,22 @@ function buildCubeGeometry(cube, boneMirror, pivot, texW, texH) {
   return geo;
 }
 
+function buildStripPlaneGeometry(cube, pivot) {
+  const [ox, oy, oz] = cube.origin;
+  const [sx, sy, sz] = cube.size;
+  const x0 = Math.min(ox, ox + sx) - pivot[0];
+  const x1 = Math.max(ox, ox + sx) - pivot[0];
+  const y0 = Math.min(oy, oy + sy) - pivot[1];
+  const y1 = Math.max(oy, oy + sy) - pivot[1];
+  const z0 = (oz + sz * 0.5) - pivot[2];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute([x0, y1, z0, x1, y1, z0, x1, y0, z0, x0, y0, z0], 3));
+  geo.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  return geo;
+}
+
 function loadPixelTexture(url, asEmissive = false) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -230,6 +246,23 @@ export async function mountBedrockViewer(container, modelInfo) {
 
   let shinyTex = null, emTex = null, emShinyTex = null;
   if (modelInfo.emissive) emTex = await loadPixelTexture(modelInfo.emissive, true).catch(() => null);
+  const animLayer = modelInfo.animatedLayer || null;
+  let animLayerTex = null, animLayerMat = null;
+  if (animLayer?.strip) {
+    animLayerTex = await loadPixelTexture(animLayer.strip, false).catch(() => null);
+    if (animLayerTex) {
+      const f = animLayer.frames || 1;
+      animLayerTex.repeat.set(1, 1 / f);
+      animLayerTex.offset.set(0, 1 - 1 / f);
+      animLayerMat = new THREE.MeshBasicMaterial({
+        map: animLayerTex,
+        transparent: true,
+        alphaTest: 0.02,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+    }
+  }
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -292,12 +325,16 @@ export async function mountBedrockViewer(container, modelInfo) {
 
     for (const c of (b.cubes || [])) {
       if (Math.abs(c.origin?.[1] ?? 0) > 500) continue;
+      const isAnimBone = Boolean(animLayer && b.name === animLayer.bone && animLayerMat);
       const [sx = 0, sy = 0, sz = 0] = c.size || [];
-      if ((Math.abs(sx) >= 64 || Math.abs(sy) >= 64) && (sx === 0 || sy === 0 || sz === 0)) continue;
-      if (b.name === "scryu_galaxy_swirl") continue;
+      if (!isAnimBone) {
+        if ((Math.abs(sx) >= 64 || Math.abs(sy) >= 64) && (sx === 0 || sy === 0 || sz === 0)) continue;
+        if (b.name === "scryu_galaxy_swirl") continue;
+      }
       const cpv = c.rotation ? (c.pivot || pv) : pv;
-      const bufGeo = buildCubeGeometry(c, b.mirror, cpv, texW, texH);
-      const mesh = new THREE.Mesh(bufGeo, bufGeo.userData.inverted ? outlineMaterial : material);
+      const bufGeo = isAnimBone ? buildStripPlaneGeometry(c, cpv) : buildCubeGeometry(c, b.mirror, cpv, texW, texH);
+      const meshMat = isAnimBone ? animLayerMat : (bufGeo.userData.inverted ? outlineMaterial : material);
+      const mesh = new THREE.Mesh(bufGeo, meshMat);
       if (c.rotation) {
         const cGrp = new THREE.Group();
         cGrp.position.set(cpv[0] - pv[0], cpv[1] - pv[1], cpv[2] - pv[2]);
@@ -320,6 +357,11 @@ export async function mountBedrockViewer(container, modelInfo) {
       const pos = ch?.position !== undefined ? evalChannel(ch.position, tSec, "position") : [0, 0, 0];
       const rot = ch?.rotation !== undefined ? evalChannel(ch.rotation, tSec, "rotation") : [0, 0, 0];
       const scl = ch?.scale !== undefined ? evalChannel(ch.scale, tSec, "scale") : [1, 1, 1];
+      if (animLayer && bone.name === animLayer.bone && Array.isArray(animLayer.scale)) {
+        scl[0] *= animLayer.scale[0];
+        scl[1] *= animLayer.scale[1];
+        scl[2] *= animLayer.scale[2];
+      }
       const pv = bone.pivot || [0, 0, 0];
       const pBone = bone.parent && boneMap.has(bone.parent) ? boneMap.get(bone.parent) : null;
       const ppv = pBone ? (pBone.pivot || [0, 0, 0]) : [0, 0, 0];
@@ -416,6 +458,11 @@ export async function mountBedrockViewer(container, modelInfo) {
     const dur = clip?.animation_length || 4.0;
     const elapsed = (now - clipStart) / 1000;
     const tSec = clip?.loop ? (elapsed % dur) : Math.min(elapsed, dur);
+    if (animLayerTex && animLayer) {
+      const fCount = animLayer.frames || 1;
+      const frameIdx = Math.floor(elapsed * (animLayer.fps || 10)) % fCount;
+      animLayerTex.offset.y = 1 - (frameIdx + 1) / fCount;
+    }
     applyPose(tSec);
     updateCamera();
     renderer.render(scene, camera);
@@ -466,6 +513,8 @@ export async function mountBedrockViewer(container, modelInfo) {
       });
       material.dispose();
       outlineMaterial.dispose();
+      animLayerMat?.dispose();
+      animLayerTex?.dispose();
       baseTex.dispose();
       shinyTex?.dispose();
       emTex?.dispose();
