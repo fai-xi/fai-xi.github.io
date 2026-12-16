@@ -30,6 +30,7 @@ function buildLinkIndex() {
     linkTargetMap.set(label.toLowerCase(), href);
   };
   for (const c of state.data.creatures) addTerm(c.name, `#pokemon/${c.id}`);
+  for (const m of state.data.moves) addTerm(m.name, `#move/${m.id}`);
   for (const it of state.data.items) {
     addTerm(it.name, `#item/${it.id}`);
     addTerm(`${it.name}s`, `#item/${it.id}`);
@@ -54,6 +55,15 @@ function buildLinkIndex() {
   const sorted = [...linkTargetMap.keys()].sort((a, b) => b.length - a.length);
   const pattern = sorted.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
   linkRegex = pattern ? new RegExp(`\\b(${pattern})\\b`, "gi") : null;
+}
+
+function moveLink(m) {
+  const custom = state.data.moves.find((x) => x.id === m.id);
+  if (custom) {
+    return `<a class="wiki-link" href="#move/${esc(custom.id)}"><b>${esc(custom.name)}</b></a>`;
+  }
+  const url = `https://bulbapedia.bulbagarden.net/w/index.php?search=${encodeURIComponent(`${m.name} (move)`)}&title=Special%3ASearch&go=Go`;
+  return `<a class="wiki-link ext-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="View on Bulbapedia">${esc(m.name)} <span class="ext-arrow">&#8599;</span></a>`;
 }
 
 function linkify(text = "", excludeHref = "") {
@@ -113,6 +123,7 @@ function getRoute() {
   if (raw === "moons") return { page: "moons" };
   if (raw.startsWith("moon/")) return { page: "moon", id: raw.slice("moon/".length) };
   if (raw === "mechanics") return { page: "mechanics" };
+  if (raw.startsWith("move/")) return { page: "move", id: raw.slice("move/".length) };
   if (raw === "items") return { page: "items" };
   if (raw.startsWith("item/")) return { page: "item", id: raw.slice("item/".length) };
   if (["guides", "structures", "datapacks", "commands", "changelog"].includes(raw)) return { page: raw };
@@ -120,7 +131,7 @@ function getRoute() {
 }
 
 function updateActiveNav(page) {
-  const activeKey = page === "pokemon" ? "pokedex" : page === "moon" ? "moons" : page === "item" ? "items" : page;
+  const activeKey = page === "pokemon" ? "pokedex" : page === "moon" ? "moons" : page === "move" ? "mechanics" : page === "item" ? "items" : page;
   document.querySelectorAll("[data-nav]").forEach((el) => {
     el.classList.toggle("active", el.dataset.nav === activeKey);
   });
@@ -568,7 +579,7 @@ function renderPokemonDetail(root, id) {
                 <thead><tr><th>Move</th><th>Type</th><th>Cat.</th><th>Power</th><th>Acc</th><th>Effect</th></tr></thead>
                 <tbody>${customMoveDetails.map((m) => `
                   <tr>
-                    <td><b>${esc(m.name)}</b></td>
+                    <td>${moveLink(m)}</td>
                     <td>${typePill(m.type)}</td>
                     <td>${esc(m.category)}</td>
                     <td>${m.basePower || "—"}</td>
@@ -584,14 +595,14 @@ function renderPokemonDetail(root, id) {
               <h4>Level Up Learnset</h4>
               <table class="data-table">
                 <thead><tr><th>Lv.</th><th>Move</th></tr></thead>
-                <tbody>${levelMoves.map((m) => `<tr><td>${esc(m.method)}</td><td>${esc(m.name)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None</td></tr>`}</tbody>
+                <tbody>${levelMoves.map((m) => `<tr><td>${esc(m.method)}</td><td>${moveLink(m)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None</td></tr>`}</tbody>
               </table>
             </div>
             <div>
               <h4>TM, Egg &amp; Tutor Moves</h4>
               <table class="data-table">
                 <thead><tr><th>Source</th><th>Move</th></tr></thead>
-                <tbody>${otherMoves.map((m) => `<tr><td>${esc(m.method.toUpperCase())}</td><td>${esc(m.name)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None</td></tr>`}</tbody>
+                <tbody>${otherMoves.map((m) => `<tr><td>${esc(m.method.toUpperCase())}</td><td>${moveLink(m)}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">None</td></tr>`}</tbody>
               </table>
             </div>
           </div>
@@ -675,7 +686,6 @@ function renderMoonsIndex(root) {
 
 function renderMoonDetail(root, id) {
   const ev = state.data.events.find((e) => e.id === id) || state.data.events[0];
-  setMoonTheme(ev.id);
   const leg = state.data.creatures.find((c) => c.id === ev.legendary?.id);
   const excl = ev.exclusives.map((cid) => state.data.creatures.find((c) => c.id === cid)).filter(Boolean);
   const relItems = ev.relatedItems.map((iid) => state.data.items.find((i) => i.id === iid)).filter(Boolean);
@@ -757,7 +767,7 @@ function renderMechanics(root) {
     } else {
       const list = state.data.moves.filter((m) => !q || `${m.name} ${m.type} ${m.desc}`.toLowerCase().includes(q));
       box.innerHTML = `<table class="data-table"><thead><tr><th>Move</th><th>Type</th><th>Cat.</th><th>Power</th><th>Acc</th><th>Effect</th><th>Users</th></tr></thead><tbody>${
-        list.map((m) => `<tr><td><b>${esc(m.name)}</b></td><td>${typePill(m.type)}</td><td>${esc(m.category)}</td><td>${m.basePower || "—"}</td><td>${esc(m.accuracy)}</td><td>${esc(m.desc)}</td><td>${m.users.map((u) => `<a href="#pokemon/${esc(u.id)}" class="chip-btn">${esc(u.name)}</a>`).join(" ") || "—"}</td></tr>`).join("")
+        list.map((m) => `<tr><td>${moveLink(m)}</td><td>${typePill(m.type)}</td><td>${esc(m.category)}</td><td>${m.basePower || "—"}</td><td>${esc(m.accuracy)}</td><td>${esc(m.desc)}</td><td>${m.users.map((u) => `<a href="#pokemon/${esc(u.id)}" class="chip-btn">${esc(u.name)}</a>`).join(" ") || "—"}</td></tr>`).join("")
       }</tbody></table>`;
     }
   };
@@ -768,6 +778,96 @@ function renderMechanics(root) {
   }));
   root.querySelector("#mech-search").addEventListener("input", (e) => { state.mechQuery = e.target.value; paint(); });
   paint();
+}
+
+function renderMoveDetail(root, id) {
+  const idx = state.data.moves.findIndex((m) => m.id === id);
+  const m = idx >= 0 ? state.data.moves[idx] : null;
+  if (!m) {
+    root.innerHTML = `<div class="manuscript-box"><h2>Move not found</h2><p class="muted">No custom move matched "${esc(id)}".</p><a class="button" href="#mechanics">Back to Moves &amp; Abilities</a></div>`;
+    return;
+  }
+  const totalMoves = state.data.moves.length;
+  const prevMove = state.data.moves[(idx - 1 + totalMoves) % totalMoves];
+  const nextMove = state.data.moves[(idx + 1) % totalMoves];
+
+  const learners = [];
+  const seen = new Set();
+  for (const c of state.data.creatures) {
+    const match = c.moves.find((cm) => cm.id === m.id);
+    if (match) {
+      seen.add(c.id);
+      const how = /^\d+$/.test(match.method) ? `Lv. ${match.method}` : match.method.toUpperCase();
+      learners.push({ c, how });
+    }
+  }
+  for (const u of m.users || []) {
+    if (!seen.has(u.id)) {
+      const c = state.data.creatures.find((x) => x.id === u.id);
+      if (c) learners.push({ c, how: "Signature" });
+    }
+  }
+
+  root.innerHTML = `
+    <div class="dex-nav-bar">
+      <a href="#move/${esc(prevMove.id)}">&larr; ${esc(prevMove.name)}</a>
+      <a href="#mechanics">All Custom Moves</a>
+      <a href="#move/${esc(nextMove.id)}">${esc(nextMove.name)} &rarr;</a>
+    </div>
+
+    <div class="crumb-bar">
+      <div class="crumb-links">
+        <a href="#home">Home</a> <span>/</span> <a href="#mechanics">Moves &amp; Abilities</a> <span>/</span> <b>${esc(m.name)}</b>
+      </div>
+      <span class="muted">FMM Signature Move</span>
+    </div>
+
+    <div class="manuscript-box">
+      <div class="move-hero">
+        <div>
+          <p class="eyebrow">Signature Move</p>
+          <h1 class="title-gold" style="font-size:2.1rem">${esc(m.name)}</h1>
+          <div style="display:flex;align-items:center;gap:8px;margin:10px 0 14px">
+            ${typePill(m.type)}
+            <span class="cat-badge">${esc(m.category)}</span>
+          </div>
+          <h3>Effect</h3>
+          <p style="margin-top:6px">${linkify(m.desc || "No description recorded.", `#move/${m.id}`)}</p>
+          ${m.users?.length ? `<p class="muted" style="font-size:0.86rem">Signature move of ${m.users.map((u) => `<a class="wiki-link" href="#pokemon/${esc(u.id)}">${esc(u.name)}</a>`).join(", ")}.</p>` : ""}
+        </div>
+
+        <div class="vitals-block">
+          <h4>Move data</h4>
+          <table class="vitals-table">
+            <tbody>
+              <tr><th>Type</th><td>${typePill(m.type)}</td></tr>
+              <tr><th>Category</th><td>${esc(m.category)}</td></tr>
+              <tr><th>Power</th><td><b>${m.basePower || "—"}</b></td></tr>
+              <tr><th>Accuracy</th><td>${m.accuracy === "—" || m.accuracy === true ? "—" : `${esc(m.accuracy)}%`}</td></tr>
+              <tr><th>PP</th><td>${m.pp ?? "—"}</td></tr>
+              <tr><th>Priority</th><td>${m.priority ?? 0}</td></tr>
+              <tr><th>Move ID</th><td><code>${esc(m.id)}</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="celestial-divider"><h3>Pokemon that learn ${esc(m.name)}</h3></div>
+      ${learners.length ? `
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead><tr><th>Pokemon</th><th>Type</th><th>Learn Method</th></tr></thead>
+            <tbody>
+              ${learners.map(({ c, how }) => `
+                <tr>
+                  <td><a class="wiki-link dex-mini" href="#pokemon/${esc(c.id)}">${imgTag(c.pose || c.idle, c.pose, c.name)}<b>${esc(c.name)}</b></a></td>
+                  <td><div class="type-row">${c.types.map(typePill).join("")}</div></td>
+                  <td>${esc(how)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>` : `<p class="muted">No learnset entries found for this move.</p>`}
+    </div>`;
 }
 
 function renderItems(root) {
@@ -992,6 +1092,7 @@ function renderRoute() {
   else if (r.page === "moons") renderMoonsIndex(root);
   else if (r.page === "moon") renderMoonDetail(root, r.id);
   else if (r.page === "mechanics") renderMechanics(root);
+  else if (r.page === "move") renderMoveDetail(root, r.id);
   else if (r.page === "items") renderItems(root);
   else if (r.page === "item") renderItemDetail(root, r.id);
   else if (r.page === "guides") renderGuides(root);
