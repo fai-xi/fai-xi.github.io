@@ -486,7 +486,7 @@ function renderPokemonDetail(root, id) {
   const stage = root.querySelector("#model-stage");
   if (has3d && stage) {
     const token = ++viewerLoadToken;
-    import("./viewer3d.js?v=20261216a")
+    import("./viewer3d.js?v=20261216b")
       .then(({ mountBedrockViewer }) => mountBedrockViewer(stage, c.model3d))
       .then((viewer) => {
         if (token !== viewerLoadToken) {
@@ -889,7 +889,7 @@ function renderRoute() {
 }
 
 async function init() {
-  const response = await fetch("data/fmm.json?v=20261216a");
+  const response = await fetch("data/fmm.json?v=20261216b");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
   state.data = await response.json();
   buildLinkIndex();

@@ -303,9 +303,9 @@ export async function mountBedrockViewer(container, modelInfo) {
     const clip = animJson.animations?.[currentClipKey];
     for (const { bone, group } of nodeMap.values()) {
       const ch = clip?.bones?.[bone.name];
-      const pos = ch?.position ? evalChannel(ch.position, tSec, "position") : [0, 0, 0];
-      const rot = ch?.rotation ? evalChannel(ch.rotation, tSec, "rotation") : [0, 0, 0];
-      const scl = ch?.scale ? evalChannel(ch.scale, tSec, "scale") : [1, 1, 1];
+      const pos = ch?.position !== undefined ? evalChannel(ch.position, tSec, "position") : [0, 0, 0];
+      const rot = ch?.rotation !== undefined ? evalChannel(ch.rotation, tSec, "rotation") : [0, 0, 0];
+      const scl = ch?.scale !== undefined ? evalChannel(ch.scale, tSec, "scale") : [1, 1, 1];
       const pv = bone.pivot || [0, 0, 0];
       const pBone = bone.parent && boneMap.has(bone.parent) ? boneMap.get(bone.parent) : null;
       const ppv = pBone ? (pBone.pivot || [0, 0, 0]) : [0, 0, 0];
@@ -318,10 +318,29 @@ export async function mountBedrockViewer(container, modelInfo) {
     }
   }
 
-  // Fit initial camera around the default idle bounding box
+  // Fit initial camera strictly around visible meshes in the default pose
   applyPose(0);
   rootGroup.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(rootGroup);
+  const box = new THREE.Box3();
+  const meshBox = new THREE.Box3();
+  const isVisibleChain = (obj) => {
+    let cur = obj;
+    while (cur) {
+      if (!cur.visible) return false;
+      cur = cur.parent;
+    }
+    return true;
+  };
+  rootGroup.traverse((obj) => {
+    if (obj.isMesh && isVisibleChain(obj)) {
+      obj.geometry.computeBoundingBox();
+      if (obj.geometry.boundingBox && !obj.geometry.boundingBox.isEmpty()) {
+        meshBox.copy(obj.geometry.boundingBox).applyMatrix4(obj.matrixWorld);
+        box.union(meshBox);
+      }
+    }
+  });
+  if (box.isEmpty()) box.setFromObject(rootGroup);
   const center = new THREE.Vector3();
   const size = new THREE.Vector3();
   box.getCenter(center);

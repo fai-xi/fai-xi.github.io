@@ -947,10 +947,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
           }
         ],
         "defaultClip": "battle"
@@ -2007,14 +2003,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -2691,22 +2679,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "idle"
@@ -3664,10 +3636,6 @@
           {
             "id": "idle",
             "label": "Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
           }
         ],
         "defaultClip": "idle"
@@ -4702,10 +4670,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
           }
         ],
         "defaultClip": "battle"
@@ -5547,26 +5511,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "idle"
@@ -6551,22 +6495,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
           }
         ],
         "defaultClip": "idle"
@@ -7504,26 +7432,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "battle"
@@ -8503,22 +8411,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "idle"
@@ -9465,14 +9357,6 @@
           {
             "id": "idle",
             "label": "Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -9779,14 +9663,6 @@
           {
             "id": "idle",
             "label": "Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -10583,14 +10459,6 @@
           {
             "id": "idle",
             "label": "Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -11523,22 +11391,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "idle"
@@ -12152,22 +12004,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
           }
         ],
         "defaultClip": "idle"
@@ -13298,26 +13134,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "battle"
@@ -14217,14 +14033,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
           }
         ],
         "defaultClip": "idle"
@@ -15184,14 +14992,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -16015,10 +15815,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
           }
         ],
         "defaultClip": "idle"
@@ -16965,26 +16761,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "idle"
@@ -17978,14 +17754,6 @@
           {
             "id": "idle",
             "label": "Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -18128,10 +17896,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -18938,9 +18702,9 @@
         "geo": "assets/models/milotic_bloodmoon/model.geo.json",
         "anim": "assets/models/milotic_bloodmoon/model.anim.json",
         "texture": "assets/models/milotic_bloodmoon/base.png",
-        "shiny": null,
-        "emissive": null,
-        "shinyEmissive": null,
+        "shiny": "assets/models/milotic_bloodmoon/shiny.png",
+        "emissive": "assets/models/milotic_bloodmoon/emissive.png",
+        "shinyEmissive": "assets/models/milotic_bloodmoon/shiny_emissive.png",
         "clips": [
           {
             "id": "idle",
@@ -18949,10 +18713,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
           }
         ],
         "defaultClip": "idle"
@@ -19697,14 +19457,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "idle"
@@ -20713,21 +20465,13 @@
         "geo": "assets/models/sableye_bloodmoon/model.geo.json",
         "anim": "assets/models/sableye_bloodmoon/model.anim.json",
         "texture": "assets/models/sableye_bloodmoon/base.png",
-        "shiny": null,
-        "emissive": null,
-        "shinyEmissive": null,
+        "shiny": "assets/models/sableye_bloodmoon/shiny.png",
+        "emissive": "assets/models/sableye_bloodmoon/emissive.png",
+        "shinyEmissive": "assets/models/sableye_bloodmoon/shiny_emissive.png",
         "clips": [
           {
             "id": "idle",
             "label": "Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
           }
         ],
         "defaultClip": "idle"
@@ -21469,26 +21213,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
-          },
-          {
-            "id": "physical",
-            "label": "Physical"
-          },
-          {
-            "id": "special",
-            "label": "Special"
-          },
-          {
-            "id": "status",
-            "label": "Status"
           }
         ],
         "defaultClip": "idle"
@@ -22425,14 +22149,6 @@
           {
             "id": "battle",
             "label": "Battle Idle"
-          },
-          {
-            "id": "walk",
-            "label": "Walk"
-          },
-          {
-            "id": "cry",
-            "label": "Cry"
           }
         ],
         "defaultClip": "battle"
