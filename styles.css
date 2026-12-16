@@ -1,4 +1,18 @@
 :root {
+  color-scheme: dark;
+  --bg: #181a1e;
+  --surface: #202329;
+  --surface-alt: #282c34;
+  --border: #353b45;
+  --border-soft: #2c313a;
+  --gold: #e0b866;
+  --gold-bright: #f2d79c;
+  --link: #73b7f2;
+  --ink: #e8eaed;
+  --muted: #9aa2ad;
+  --stage-bg: #14161a;
+}
+body.light {
   color-scheme: light;
   --bg: #f3efe6;
   --surface: #fbf9f4;
@@ -7,22 +21,10 @@
   --border-soft: #e2dacb;
   --gold: #8c5a18;
   --gold-bright: #5d3a0c;
+  --link: #2c66a8;
   --ink: #221f1b;
   --muted: #61594f;
   --stage-bg: #202226;
-}
-body.dark {
-  color-scheme: dark;
-  --bg: #1b1d20;
-  --surface: #23262b;
-  --surface-alt: #2b2f36;
-  --border: #3a404a;
-  --border-soft: #30353e;
-  --gold: #dfb76a;
-  --gold-bright: #f2d79c;
-  --ink: #ece9e2;
-  --muted: #a6aab2;
-  --stage-bg: #16181b;
 }
 
 * { box-sizing: border-box; }
@@ -42,8 +44,8 @@ a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
 h1, h2, h3, h4 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 700;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-weight: 650;
   margin: 0;
   line-height: 1.25;
 }
@@ -83,8 +85,9 @@ code {
 }
 .brand b {
   display: block;
-  font-family: Georgia, serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   font-size: 1rem;
+  font-weight: 700;
   color: var(--ink);
 }
 .brand small {
@@ -206,10 +209,10 @@ code {
 .button.primary {
   background: var(--gold);
   border-color: var(--gold);
-  color: #fff;
+  color: #14161a;
 }
-body.dark .button.primary {
-  color: #16181b;
+body.light .button.primary {
+  color: #ffffff;
 }
 
 /* Front Page Wiki Layout */
@@ -269,11 +272,77 @@ body.dark .button.primary {
   font-size: 0.9rem;
 }
 .wiki-quick-links a {
-  color: var(--gold);
+  color: var(--link);
   font-weight: 500;
 }
 .wiki-quick-links a:hover {
   text-decoration: underline;
+}
+
+.section-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.section-head-row h2 {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.section-head-row a {
+  font-size: 0.85rem;
+  color: var(--link);
+}
+.section-head-row a:hover { text-decoration: underline; }
+
+.species-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+.species-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  background: var(--bg);
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--ink);
+}
+.species-tile:hover {
+  border-color: var(--link);
+  background: var(--surface-alt);
+}
+.species-tile img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.species-tile span {
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.moon-bonus-tag {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 6px;
+  font-size: 0.74rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--surface-alt);
+  color: var(--muted);
 }
 
 .wiki-front-grid {
@@ -355,7 +424,7 @@ body.dark .button.primary {
   border-bottom: 0;
 }
 .quick-list a {
-  color: var(--gold);
+  color: var(--link);
   font-weight: 500;
 }
 .quick-list a:hover { text-decoration: underline; }
@@ -663,8 +732,23 @@ body.dark .button.primary {
   width: 100%;
   border-collapse: collapse;
 }
+.data-table {
+  border: 1px solid var(--border);
+}
+.data-table thead th {
+  background: var(--surface-alt);
+  border-bottom: 2px solid var(--border);
+  font-weight: 600;
+  color: var(--ink);
+}
+.data-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+body.light .data-table tbody tr:hover {
+  background: rgba(0, 0, 0, 0.025);
+}
 .stats-table th, .stats-table td, .data-table th, .data-table td {
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-bottom: 1px solid var(--border-soft);
   text-align: left;
   font-size: 0.88rem;
@@ -806,12 +890,11 @@ body.dark .button.primary {
   color: transparent;
 }
 .wiki-link {
-  color: var(--gold);
-  border-bottom: 1px dotted var(--gold);
+  color: var(--link);
+  text-decoration: none;
 }
 .wiki-link:hover {
-  color: var(--gold-bright);
-  border-bottom-style: solid;
+  text-decoration: underline;
 }
 .code-block {
   margin: 0;

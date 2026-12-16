@@ -90,13 +90,13 @@ function formatRatio(maleRatio) {
 }
 
 function applyTheme(mode) {
-  const dark = mode === "dark";
-  document.body.classList.toggle("dark", dark);
+  const light = mode === "light";
+  document.body.classList.toggle("light", light);
   const btn = document.getElementById("theme-toggle");
-  if (btn) btn.textContent = dark ? "Light" : "Dark";
+  if (btn) btn.textContent = light ? "Dark" : "Light";
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", dark ? "#1b1d20" : "#f3efe6");
-  localStorage.setItem("fmm_theme", dark ? "dark" : "light");
+  if (meta) meta.setAttribute("content", light ? "#f3efe6" : "#181a1e");
+  localStorage.setItem("fmm_theme_v2", light ? "light" : "dark");
 }
 
 function getRoute() {
@@ -125,6 +125,11 @@ function renderHome(root) {
   const featured = state.data.creatures.find((c) => c.id === "sacrivlade") || state.data.creatures[0];
   const latest = state.data.changelog[0];
   const creatureMap = Object.fromEntries(state.data.creatures.map((c) => [c.id, c]));
+  const moonTags = {
+    blood: "Normal +25% dmg • Dark heal",
+    harvest: "Grass +25% dmg • Bug heal",
+    blue: "Ice +25% dmg • Water heal"
+  };
 
   root.innerHTML = `
     <section class="wiki-banner">
@@ -153,6 +158,20 @@ function renderHome(root) {
     <div class="wiki-front-grid">
       <div class="wiki-col">
         <section class="manuscript-box">
+          <div class="section-head-row">
+            <h2>Pokedex (${state.data.creatures.length})</h2>
+            <a href="#pokedex">Filter &amp; Sort All</a>
+          </div>
+          <div class="species-strip">
+            ${state.data.creatures.map((c) => `
+              <a class="species-tile" href="#pokemon/${esc(c.id)}">
+                ${imgTag(c.pose, c.idle, c.name)}
+                <span>${esc(c.name)}</span>
+              </a>`).join("")}
+          </div>
+        </section>
+
+        <section class="manuscript-box">
           <h2>Lunar Moons</h2>
           <div class="moon-list">
             ${state.data.events.map((ev) => {
@@ -163,6 +182,7 @@ function renderHome(root) {
                   <div class="moon-row-meta">
                     <h3><a class="wiki-link" href="#moon/${esc(ev.id)}">${esc(ev.name)}</a></h3>
                     <p>${linkify(ev.summary, `#moon/${ev.id}`)}</p>
+                    ${moonTags[ev.id] ? `<span class="moon-bonus-tag">${esc(moonTags[ev.id])}</span>` : ""}
                   </div>
                   ${g ? `<a class="moon-row-guardian" href="#pokemon/${esc(g.id)}">${imgTag(g.pose, g.pose, g.name)}<span>${esc(g.name)}</span></a>` : ""}
                 </div>`;
@@ -886,9 +906,9 @@ function renderRoute() {
 }
 
 async function init() {
-  applyTheme(localStorage.getItem("fmm_theme") || "light");
+  applyTheme(localStorage.getItem("fmm_theme_v2") || "dark");
   document.getElementById("theme-toggle")?.addEventListener("click", () => {
-    applyTheme(document.body.classList.contains("dark") ? "light" : "dark");
+    applyTheme(document.body.classList.contains("light") ? "dark" : "light");
   });
   const response = await fetch("data/fmm.json?v=20261216b");
   if (!response.ok) throw new Error("Failed to load wiki archive.");
