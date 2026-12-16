@@ -8,13 +8,18 @@ const statLabels = { hp: "HP", attack: "Attack", defence: "Defense", special_att
 const state = {
   data: null,
   moon: "blue",
-  dex: { query: "", category: "all", type: "all", sort: "family" },
+  dex: { query: "", category: "all", type: "all", sort: "family", view: "grid" },
   mechTab: "abilities",
   mechQuery: ""
 };
 
 const esc = (v = "") => String(v).replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
-const typePill = (t) => `<span class="type-pill" style="--tcol:${typeColors[t] ?? "#8c72c7"}"><i class="type-icon"></i>${esc(t)}</span>`;
+const typePill = (t) => `<span class="type-pill" style="--tcol:${typeColors[t] ?? "#8c72c7"}">${esc(t)}</span>`;
+const statTierClass = (v) => (v >= 150 ? "stat-tier-5" : v >= 120 ? "stat-tier-4" : v >= 90 ? "stat-tier-3" : v >= 60 ? "stat-tier-2" : "stat-tier-1");
+const statBounds = (k, base) => {
+  if (k === "hp") return [base * 2 + 110, base * 2 + 204];
+  return [Math.floor((base * 2 + 5) * 0.9), Math.floor((base * 2 + 99) * 1.1)];
+};
 
 let linkRegex = null;
 const linkTargetMap = new Map();
@@ -256,14 +261,20 @@ function renderPokedex(root) {
         <div class="segment-row" id="cat-row">
           ${categories.map((cat) => `<button class="chip-btn ${state.dex.category === cat ? "active" : ""}" type="button" data-cat="${esc(cat)}">${cat === "all" ? "All Categories" : esc(cat)}</button>`).join("")}
         </div>
-        <span id="dex-count" class="muted"></span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="segment-row" id="view-row">
+            <button class="chip-btn ${state.dex.view === "grid" ? "active" : ""}" type="button" data-view="grid">Grid View</button>
+            <button class="chip-btn ${state.dex.view === "table" ? "active" : ""}" type="button" data-view="table">Stats Table</button>
+          </div>
+          <span id="dex-count" class="muted"></span>
+        </div>
       </div>
       <div class="type-filter-row" id="type-row">
         <button class="chip-btn ${state.dex.type === "all" ? "active" : ""}" type="button" data-type="all">All Types</button>
         ${allTypes.map((t) => `<button class="chip-btn ${state.dex.type === t ? "active" : ""}" type="button" data-type="${esc(t)}">${esc(t.toUpperCase())}</button>`).join("")}
       </div>
     </div>
-    <div id="dex-grid" class="pokedex-grid"></div>`;
+    <div id="dex-grid" class="${state.dex.view === "table" ? "dex-table-wrap" : "pokedex-grid"}"></div>`;
 
   const paintCards = () => {
     const q = state.dex.query.trim().toLowerCase();
@@ -287,8 +298,45 @@ function renderPokedex(root) {
 
     root.querySelector("#dex-count").textContent = `${list.length} of ${state.data.creatures.length} entries`;
     const grid = root.querySelector("#dex-grid");
+    grid.className = state.dex.view === "table" ? "dex-table-wrap" : "pokedex-grid";
     if (!list.length) {
       grid.innerHTML = `<p class="muted">No matching Pokemon found.</p>`;
+      return;
+    }
+
+    if (state.dex.view === "table") {
+      grid.innerHTML = `
+        <table class="data-table dex-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Total</th>
+              <th>HP</th>
+              <th>Attack</th>
+              <th>Defense</th>
+              <th>Sp. Atk</th>
+              <th>Sp. Def</th>
+              <th>Speed</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map((c) => `
+              <tr>
+                <td class="muted">${c.dex ? String(c.dex).padStart(4, "0") : "—"}</td>
+                <td><a class="wiki-link dex-mini" href="#pokemon/${esc(c.id)}">${imgTag(c.pose || c.idle, c.pose, c.name)}<b>${esc(c.name)}</b></a></td>
+                <td><div class="type-row">${c.types.map(typePill).join("")}</div></td>
+                <td><b>${c.total || "—"}</b></td>
+                <td>${c.stats?.hp ?? "—"}</td>
+                <td>${c.stats?.attack ?? "—"}</td>
+                <td>${c.stats?.defence ?? "—"}</td>
+                <td>${c.stats?.special_attack ?? "—"}</td>
+                <td>${c.stats?.special_defence ?? "—"}</td>
+                <td>${c.stats?.speed ?? "—"}</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>`;
       return;
     }
 
@@ -329,6 +377,11 @@ function renderPokedex(root) {
     root.querySelectorAll("[data-cat]").forEach((x) => x.classList.toggle("active", x === b));
     paintCards();
   }));
+  root.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    state.dex.view = b.dataset.view;
+    root.querySelectorAll("[data-view]").forEach((x) => x.classList.toggle("active", x === b));
+    paintCards();
+  }));
   root.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => {
     state.dex.type = b.dataset.type;
     root.querySelectorAll("[data-type]").forEach((x) => x.classList.toggle("active", x === b));
@@ -338,31 +391,52 @@ function renderPokedex(root) {
 }
 
 function renderPokemonDetail(root, id) {
-  const c = state.data.creatures.find((x) => x.id === id);
+  const idx = state.data.creatures.findIndex((x) => x.id === id);
+  const c = idx >= 0 ? state.data.creatures[idx] : null;
   if (!c) {
     root.innerHTML = `<div class="manuscript-box"><h2>Entry not found</h2><p class="muted">No Pokemon matched "${esc(id)}".</p><a class="button" href="#pokedex">Back to Pokedex</a></div>`;
     return;
   }
 
+  const totalCreatures = state.data.creatures.length;
+  const prevCreature = state.data.creatures[(idx - 1 + totalCreatures) % totalCreatures];
+  const nextCreature = state.data.creatures[(idx + 1) % totalCreatures];
   const relatedFamily = state.data.creatures.filter((x) => x.family === c.family && x.id !== c.id);
   const customAbilities = c.abilities.filter((a) => a.isCustom || a.desc);
   const customMoveIds = new Set(c.moves.filter((m) => m.isCustom).map((m) => m.id));
   const customMoveDetails = state.data.moves.filter((m) => customMoveIds.has(m.id));
   const levelMoves = c.moves.filter((m) => /^\d+$/.test(m.method));
   const otherMoves = c.moves.filter((m) => !/^\d+$/.test(m.method));
-  const statRows = Object.entries(c.stats).map(([k, val]) => `
-    <tr>
-      <th>${statLabels[k] ?? esc(k)}</th>
-      <td class="stat-val">${val}</td>
-      <td><span class="stat-track"><i class="stat-fill ${val >= 100 ? "high" : ""}" style="width:${Math.min(100, (val / 160) * 100)}%"></i></span></td>
-    </tr>`).join("");
+  const statRows = Object.entries(c.stats).map(([k, val]) => {
+    const [minVal, maxVal] = statBounds(k, val);
+    return `
+      <tr>
+        <th>${statLabels[k] ?? esc(k)}</th>
+        <td class="stat-val">${val}</td>
+        <td class="stat-bar-cell"><span class="stat-track"><i class="stat-fill ${statTierClass(val)}" style="width:${Math.min(100, (val / 180) * 100)}%"></i></span></td>
+        <td class="stat-bound">${minVal}</td>
+        <td class="stat-bound">${maxVal}</td>
+      </tr>`;
+  }).join("");
 
   const has3d = Boolean(c.model3d);
   const clipBtns = has3d
     ? c.model3d.clips.map((cl) => `<button class="chip-btn ${cl.id === c.model3d.defaultClip ? "active" : ""}" type="button" data-clip="${esc(cl.id)}">${esc(cl.label)}</button>`).join("")
     : "";
+  const abilityLines = c.abilities.map((a, i) => {
+    const label = a.hidden
+      ? `<small class="muted">${esc(a.name)} (hidden ability)</small>`
+      : `${i + 1}. <b>${esc(a.name)}</b>`;
+    return `<div>${label}</div>`;
+  }).join("") || '<span class="muted">Base species</span>';
 
   root.innerHTML = `
+    <div class="dex-nav-bar">
+      <a href="#pokemon/${esc(prevCreature.id)}">&larr; ${esc(prevCreature.name)}</a>
+      <a href="#pokedex">All Pokemon</a>
+      <a href="#pokemon/${esc(nextCreature.id)}">${esc(nextCreature.name)} &rarr;</a>
+    </div>
+
     <div class="crumb-bar">
       <div class="crumb-links">
         <a href="#home">Home</a> <span>/</span> <a href="#pokedex">Pokedex</a> <span>/</span> <b>${esc(c.name)}</b>
@@ -389,16 +463,35 @@ function renderPokemonDetail(root, id) {
 
         <div>
           <p class="eyebrow">${c.dex ? `No. ${String(c.dex).padStart(4, "0")}` : "Regional / Variant Form"} &bull; ${esc(c.category)}</p>
-          <h1 class="title-gold" style="font-size:2.3rem">${esc(c.name)}</h1>
-          <div class="type-row" style="margin:10px 0 14px">${c.types.map(typePill).join("")}</div>
+          <h1 class="title-gold" style="font-size:2.2rem">${esc(c.name)}</h1>
           ${c.lore.map((p) => `<p>${linkify(p, `#pokemon/${c.id}`)}</p>`).join("") || `<p class="muted">No Pokedex text recorded yet.</p>`}
-          <div class="info-facts">
-            <div class="fact-cell"><span>Abilities</span><b>${c.abilities.map((a) => `${esc(a.name)}${a.hidden ? " (Hidden)" : ""}`).join(", ") || "Base species"}</b></div>
-            <div class="fact-cell"><span>Base Stat Total</span><b>${c.total || "Base species"}</b></div>
-            <div class="fact-cell"><span>Height / Weight</span><b>${c.height ? `${(c.height / 10).toFixed(1)} m` : "N/A"} / ${c.weight ? `${(c.weight / 10).toFixed(1)} kg` : "N/A"}</b></div>
-            <div class="fact-cell"><span>Gender / Breeding</span><b>${esc(formatRatio(c.maleRatio))} &bull; ${esc(c.eggGroups.join(", ") || "None")}</b></div>
-            <div class="fact-cell"><span>Movement &amp; Riding</span><b>${esc(c.movement || "Grounded")}${c.rideable ? " &bull; Rideable" : ""}</b></div>
-            <div class="fact-cell"><span>Catch Rate</span><b>${c.catchRate ?? "N/A"}</b></div>
+          <div class="vitals-grid">
+            <div class="vitals-block">
+              <h4>Pokedex data</h4>
+              <table class="vitals-table">
+                <tbody>
+                  <tr><th>National No.</th><td><b>${c.dex ? String(c.dex).padStart(4, "0") : "Form"}</b></td></tr>
+                  <tr><th>Type</th><td><div class="type-row">${c.types.map(typePill).join("")}</div></td></tr>
+                  <tr><th>Category</th><td>${esc(c.category)}</td></tr>
+                  <tr><th>Height</th><td>${c.height ? `${(c.height / 10).toFixed(1)} m` : "N/A"}</td></tr>
+                  <tr><th>Weight</th><td>${c.weight ? `${(c.weight / 10).toFixed(1)} kg` : "N/A"}</td></tr>
+                  <tr><th>Abilities</th><td>${abilityLines}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="vitals-block">
+              <h4>Training &amp; Breeding</h4>
+              <table class="vitals-table">
+                <tbody>
+                  <tr><th>Catch rate</th><td>${c.catchRate ?? "N/A"}</td></tr>
+                  <tr><th>Gender</th><td>${esc(formatRatio(c.maleRatio))}</td></tr>
+                  <tr><th>Egg Groups</th><td>${esc(c.eggGroups.join(", ") || "None")}</td></tr>
+                  <tr><th>Movement</th><td>${esc(c.movement || "Grounded")}</td></tr>
+                  <tr><th>Rideable</th><td>${c.rideable ? "Yes" : "No"}</td></tr>
+                  <tr><th>Family</th><td>${esc(c.family)}</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -414,7 +507,13 @@ function renderPokemonDetail(root, id) {
         <section id="sec-stats" class="two-col">
           <div>
             <h3>Base Stats</h3>
-            ${statRows ? `<table class="stats-table">${statRows}<tr><th>Total</th><td class="stat-val">${c.total}</td><td></td></tr></table>` : `<p class="muted">Inherits base stats.</p>`}
+            ${statRows ? `
+              <table class="stats-table">
+                <thead><tr><th>Stat</th><th class="stat-val">Base</th><th></th><th class="stat-bound">Min</th><th class="stat-bound">Max</th></tr></thead>
+                <tbody>${statRows}</tbody>
+                <tfoot><tr><th>Total</th><td class="stat-val">${c.total}</td><td></td><th class="stat-bound">Min</th><th class="stat-bound">Max</th></tr></tfoot>
+              </table>
+              <p class="stats-note">Minimum values are based on a hindering nature, 0 EVs, 0 IVs; maximum values are based on a beneficial nature, 252 EVs, 31 IVs.</p>` : `<p class="muted">Inherits base stats.</p>`}
           </div>
           <div>
             <h3>Signature Abilities &amp; Drops</h3>

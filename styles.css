@@ -491,28 +491,23 @@ body.light .button.primary {
   image-rendering: pixelated;
 }
 
-/* Type pills */
-.type-row { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Type pills (PokemonDB style) */
+.type-row { display: flex; flex-wrap: wrap; gap: 5px; }
 .type-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  min-width: 66px;
   padding: 3px 8px;
-  border-radius: 2px;
+  border-radius: 4px;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--tcol) 22%, #1d1f24);
-  border: 1px solid color-mix(in srgb, var(--tcol) 65%, transparent);
-  color: #f6f1eb;
-}
-.type-icon {
-  width: 8px;
-  height: 8px;
   background: var(--tcol);
-  display: inline-block;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.55);
 }
 
 /* Pokedex Grid */
@@ -630,7 +625,43 @@ body.light .button.primary {
   color: var(--muted);
 }
 
+.dex-table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.dex-table td, .dex-table th {
+  white-space: nowrap;
+}
+.dex-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dex-mini img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
 /* Pokemon Detail Page */
+.dex-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 0.88rem;
+}
+.dex-nav-bar a {
+  color: var(--link);
+  font-weight: 500;
+}
+.dex-nav-bar a:hover { text-decoration: underline; }
 .crumb-bar {
   display: flex;
   align-items: center;
@@ -696,25 +727,33 @@ body.light .button.primary {
   flex-wrap: wrap;
   gap: 6px;
 }
-.info-facts {
+.vitals-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
   margin-top: 14px;
 }
-.fact-cell {
-  padding: 9px 12px;
-  border: 1px solid var(--border-soft);
-  border-radius: 3px;
-  background: var(--bg);
+.vitals-block h4 {
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+  color: var(--ink);
 }
-.fact-cell span {
-  display: block;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+.vitals-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--border-soft);
+}
+.vitals-table th, .vitals-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+.vitals-table th {
+  width: 40%;
   color: var(--muted);
-  margin-bottom: 2px;
+  font-weight: 500;
 }
 .tab-bar {
   display: flex;
@@ -753,21 +792,33 @@ body.light .data-table tbody tr:hover {
   text-align: left;
   font-size: 0.88rem;
 }
-.stats-table th { width: 96px; color: var(--muted); font-weight: 500; }
-.stats-table .stat-val { width: 46px; font-weight: 700; color: var(--ink); }
+.stats-table th { width: 88px; color: var(--muted); font-weight: 500; }
+.stats-table .stat-val { width: 46px; font-weight: 700; color: var(--ink); text-align: right; }
+.stats-table .stat-bar-cell { width: 100%; }
+.stats-table .stat-bound { width: 44px; text-align: right; color: var(--muted); font-size: 0.84rem; }
 .stat-track {
   display: block;
-  height: 7px;
+  height: 10px;
   background: var(--surface-alt);
-  border-radius: 2px;
+  border-radius: 3px;
   overflow: hidden;
 }
 .stat-fill {
   display: block;
   height: 100%;
-  background: var(--gold);
+  border-radius: 3px;
+  background: #ffdd57;
 }
-.stat-fill.high { background: #3e8a59; }
+.stat-tier-1 { background: #f34444; }
+.stat-tier-2 { background: #ffdd57; }
+.stat-tier-3 { background: #a0e515; }
+.stat-tier-4 { background: #23cd5e; }
+.stat-tier-5 { background: #00c2b8; }
+.stats-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
 
 .two-col {
   display: grid;
@@ -926,7 +977,7 @@ body.light .data-table tbody tr:hover {
 .muted { color: var(--muted); }
 
 @media (max-width: 900px) {
-  .wiki-front-grid, .moon-trio, .detail-hero, .two-col, .featured-card, .featured-relic {
+  .wiki-front-grid, .moon-trio, .detail-hero, .two-col, .vitals-grid, .featured-card, .featured-relic {
     grid-template-columns: 1fr;
   }
   .moon-row { grid-template-columns: 44px 1fr; }
